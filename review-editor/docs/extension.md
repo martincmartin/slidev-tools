@@ -105,6 +105,9 @@ and extensions, no other extensions, and an empty folder
 3 seconds. The tests load a reply (as an argument of `reviewEditor.load`, not
 from the clipboard, which is the user's), read the code lenses and the hover,
 apply an edit, undo it, dismiss and reopen a comment, and clear the review.
+The undo is an edit that puts the old text back, not the `undo` command:
+the command acts only on a focused editor, and the window has no focus when
+it opens behind other windows or while the screen is locked.
 Set `VSCODE_BINARY` to use a VS Code that is not in `/Applications`.
 `pnpm validate` runs it last.
 

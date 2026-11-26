@@ -119,7 +119,16 @@ export async function run(): Promise<void> {
     );
     assert.equal(review.status(edit), "applied");
 
-    await vscode.commands.executeCommand("undo");
+    // an undo, as a change that puts the old text back: the `undo` command
+    // acts only on a focused editor, and the test's window has no focus when
+    // it opens behind other windows or while the screen is locked
+    const undo = new vscode.WorkspaceEdit();
+    const all = new vscode.Range(
+      document.positionAt(0),
+      document.positionAt(document.getText().length),
+    );
+    undo.replace(document.uri, all, SLIDES);
+    assert.ok(await vscode.workspace.applyEdit(undo));
     await until(() => review.status(edit) === "open");
     assert.equal(document.getText(), SLIDES);
     assert.equal(review.status(edit), "open", "an undo opens the edit again");
