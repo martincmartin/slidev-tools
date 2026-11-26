@@ -1,0 +1,74 @@
+[
+  {
+    "find": "Before we go on, something that trips people up until they think it through.",
+    "replace": [
+      "Before we go on, consider a detail that trips people up until they think it through.",
+      "Before we go on, here is a detail that trips people up until they think it through."
+    ],
+    "reason": "Fixes a sentence fragment so it reads cleanly as prose."
+  },
+  {
+    "find": "Each tick is one second, and sixty ticks brings it all the way around.",
+    "replace": [
+      "Each tick is one second, and sixty ticks bring it all the way around.",
+      "Each tick is one second, and sixty of them bring it all the way around."
+    ],
+    "reason": "Fixes subject-verb agreement (\"sixty ticks\" is plural, so use \"bring\")."
+  },
+  {
+    "find": "and have a gear that's 60 times bigger than the small gear.",
+    "replace": [
+      "and use a gear that's 60 times bigger than the small gear.",
+      "and make a gear that's 60 times bigger than the small gear."
+    ],
+    "reason": "Replaces the vague verb \"have\" with a sharper action verb."
+  },
+  {
+    "find": "And it would have a lot of teeth which adds to the cost.",
+    "replace": [
+      "And it would have a lot of teeth, which adds to the cost.",
+      "And it would need many more teeth, which adds to the cost."
+    ],
+    "reason": "Adds a comma before the nonrestrictive \"which\" clause."
+  },
+  {
+    "find": "The center wheel pushes the third wheel which pushes the fourth wheel which pushes the escape wheel.",
+    "replace": [
+      "The center wheel pushes the third wheel, which pushes the fourth wheel, which pushes the escape wheel.",
+      "The center wheel drives the third wheel, which drives the fourth wheel, which in turn drives the escape wheel."
+    ],
+    "reason": "Adds commas to separate the chained nonrestrictive clauses and improves rhythm in the second option."
+  },
+  {
+    "find": "When wound away from its rest shape, the dashed line, it pushes back, as the hairspring does.",
+    "replace": [
+      "When wound away from its rest shape (shown by the dashed line), it pushes back, just as the hairspring does.",
+      "Wound away from its rest shape—the dashed line—it pushes back, as the hairspring does."
+    ],
+    "reason": "Clarifies the appositive \"the dashed line\" so the reader doesn't stumble over the commas."
+  },
+  {
+    "find": "The block is gone, and the outer end swings around until the spring lies on its rest shape again.",
+    "replace": [
+      "The stud is gone, and the outer end swings around until the spring settles back into its rest shape.",
+      "Once the stud lets go, the outer end swings around until the spring returns to its rest shape."
+    ],
+    "reason": "Uses \"stud\" to match the preceding figure caption (which calls the holder a stud rather than a block) and replaces \"lies on\" with natural phrasing."
+  },
+  {
+    "find": "Unlike the 60:1, a 12:1 gear is doable.",
+    "replace": [
+      "Unlike a 60:1 reduction, a 12:1 gear is doable.",
+      "Unlike the 60:1 gear, a 12:1 gear is doable."
+    ],
+    "reason": "Completes the noun phrase after \"the 60:1\" so it isn't left dangling."
+  },
+  {
+    "find": "a pair of meshing gears turn opposite directions.",
+    "replace": [
+      "a pair of meshing gears turns in opposite directions.",
+      "meshing gears turn in opposite directions."
+    ],
+    "reason": "Fixes subject-verb agreement (\"a pair\" is singular) and adds the missing preposition \"in\"."
+  }
+]

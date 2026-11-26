@@ -1,0 +1,21 @@
+# --- Node ---
+node_modules
+
+# --- Editor backups and autosaves ---
+# Emacs: `foo~` backups, `#foo#` autosaves, `.#foo` lock symlinks.
+# The first `#` must be escaped or git reads the line as a comment.
+*~
+\#*\#
+.\#*
+# Vim
+*.sw[po]
+
+# --- macOS ---
+.DS_Store
+
+# --- Machine-local tool state ---
+# settings.local.json holds personal permission grants with absolute paths.
+.claude/settings.local.json
+
+# `pnpm extension:package` writes it
+review-editor/review-editor.vsix

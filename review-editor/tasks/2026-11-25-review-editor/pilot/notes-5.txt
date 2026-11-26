@@ -1,0 +1,1 @@
+Go sentence by sentence, for each one decide whether it uses awkward wording, poor phrase or a poor analogy.  If so, suggest at least one alternative, if not, leave it alone.

@@ -1,0 +1,10 @@
+# This file makes the review editor a pnpm root, with its own pnpm-lock.yaml
+# and node_modules. Each project in this repository keeps its own versions
+# (../AGENTS.md). Run `pnpm install` here.
+packages: []
+
+# @vscode/vsce-sign's install script downloads a binary that signs an
+# extension for the Marketplace. `vsce package` makes a local .vsix without
+# it (docs/extension.md, "Install"), so the script does not run.
+allowBuilds:
+  "@vscode/vsce-sign": false

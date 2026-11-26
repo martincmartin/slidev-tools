@@ -1,0 +1,98 @@
+diff --git a/pilot/slides.md b/apply/slides-applied.md
+index 4775ade..f63133a 100644
+--- a/pilot/slides.md
++++ b/apply/slides-applied.md
+@@ -547,13 +547,13 @@ rule for the other two hands. -->
+ 
+ <!-- narration
+ 
+-Before we go on, something that trips people up until they think it through. How
+-long does the second hand take to go once around the dial?
++Before we go on, consider a detail that trips people up until they think it
++through. How long does the second hand take to go once around the dial?
+ 
+ [figure 3: The second hand alone, pinned on its arbor, ticking once a
+ second.]
+ 
+-Each tick is one second, and sixty ticks brings it all the way around. So the
++Each tick is one second, and sixty ticks bring it all the way around. So the
+ second hand makes a complete circle once a minute. A hand is named for what it
+ counts, not for how long it takes to make a full 360° turn.
+ 
+@@ -980,7 +980,7 @@ recap for anyone who missed clicks 2 and 3. -->
+ <!-- narration
+ 
+ The second hand turns once a minute. The minute hand must turn once an hour:
+-sixty times slower. So we could try the same trick, and have a gear that's 60
++sixty times slower. So we could try the same trick, and use a gear that's 60
+ times bigger than the small gear.
+ 
+ [nofigure]
+@@ -991,10 +991,10 @@ times bigger than the small gear.
+ pinion drawn in place. The gear is far larger than the whole watch, and sticks
+ out of the case.]
+ 
+-But there's a limit to how small you can manufacture the small gear, so
+-the big gear would be huge.  And it would have a lot of teeth which adds to
+-the cost.  Plus, it would turn the wrong way, counterclockwise, because every gear
+-turns the opposite direction from the one it meshes with.
++But there's a limit to how small you can manufacture the small gear, so the big
++gear would be huge. And it would have a lot of teeth, which adds to the cost.
++Plus, it would turn the wrong way, counterclockwise, because every gear turns
++the opposite direction from the one it meshes with.
+ 
+ [click]
+ 
+@@ -1019,8 +1019,8 @@ case.]
+ The minute hand goes on the center wheel's axle (_arbor_), in the middle of the dial.
+ It makes a full turn once an hour.
+ 
+-[click] The center wheel pushes the third wheel which pushes the fourth wheel
+-which pushes the escape wheel.  Next up, the mechanism that pushes the center
++[click] The center wheel pushes the third wheel, which pushes the fourth wheel,
++which pushes the escape wheel. Next up, the mechanism that pushes the center
+ wheel and powers the whole watch. [nofigure]
+ 
+ -->
+@@ -1199,17 +1199,17 @@ spring keeps its length, so its coils draw in toward the center.
+ [figure: The mainspring on its arbor. A stud holds its outer end, and a key
+ turns the arbor.]
+ 
+-When wound away from its rest shape, the dashed line, it pushes back, as the
+-hairspring does.  A tiny one-way ratchet locks the axle (_arbor_) so it can only
+-turn one way.  To unwind the mainspring, let go of the outer end by pressing the
+-button.
++When wound away from its rest shape (shown by the dashed line), it pushes back,
++just as the hairspring does. A tiny one-way ratchet locks the axle (_arbor_) so
++it can only turn one way. To unwind the mainspring, let go of the outer end by
++pressing the button.
+ 
+ [click]
+ 
+ [figure: The wound mainspring, its outer end held by the stud.]
+ 
+-The block is gone, and the outer end swings around until the spring lies on its
+-rest shape again. That fling is the energy that the winding put in.
++The stud is gone, and the outer end swings around until the spring settles back
++into its rest shape. That fling is the energy that the winding put in.
+ 
+ A watch harnesses that force by attaching the spring's outer end to a toothed
+ drum called the _barrel_, invented by Jean-Antoine Lépine around 1760.
+@@ -1415,13 +1415,13 @@ recap, as on the Gear Train slide. -->
+ 
+ <!-- narration
+ 
+-The hour hand must turn twice a day.  That's once every twelve hours. Unlike the
+-60:1, a 12:1 gear is doable.
++The hour hand must turn twice a day. That's once every twelve hours. Unlike a
++60:1 reduction, a 12:1 gear is doable.
+ 
+ [nofigure]
+ 
+-[click] But the hour hand on that wheel's axle (_arbor_) is off center!  And it
+-would run backward (counterclockwise): a pair of meshing gears turn opposite
++[click] But the hour hand on that wheel's axle (_arbor_) is off center! And it
++would run backward (counterclockwise): a pair of meshing gears turns in opposite
+ directions.
+ 
+ [figure 2: The movement, with a 12:1 gear beside the center wheel. The hour

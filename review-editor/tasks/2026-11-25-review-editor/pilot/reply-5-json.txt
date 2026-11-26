@@ -1,0 +1,320 @@
+[
+  {
+    "find": "I personally think it's fascinating that a well-calibrated, purely mechanical device can keep time with 99.99% accuracy for $100.",
+    "replace": [
+      "I think it's fascinating that a well-calibrated, purely mechanical $100 device can keep time with 99.99% accuracy.",
+      "It's fascinating that a well-calibrated, purely mechanical $100 watch can keep time with 99.99% accuracy."
+    ],
+    "reason": "\"I personally think\" is redundant and tacking \"for $100\" onto the end makes it sound like the accuracy costs $100; the first keeps your personal voice, while the second is tighter."
+  },
+  {
+    "find": "a simpler introduction or background.",
+    "replace": [
+      "a simpler introduction.",
+      "a simpler introduction and primer."
+    ],
+    "reason": "\"a ... background\" is awkward phrasing; the first trims to one clear label, while the second keeps the sense of background material."
+  },
+  {
+    "find": "that page gives more depth.",
+    "replace": [
+      "that page goes into more depth."
+    ],
+    "reason": "\"goes into more depth\" is more natural phrasing than \"gives more depth\"."
+  },
+  {
+    "find": "In this drawing it swings",
+    "replace": [
+      "In this figure, it swings",
+      "Here, it swings"
+    ],
+    "reason": "\"drawing\" feels static for an animated 3D model; the first matches \"3D figures\" from the intro, while the second is shorter."
+  },
+  {
+    "find": "Take hold of the slider under the next picture, and drag it to the right.",
+    "replace": [
+      "Drag the slider under the next figure to the right."
+    ],
+    "reason": "\"Take hold of\" is stiff for an on-screen control, and \"figure\" fits an interactive 3D model better than \"picture\"."
+  },
+  {
+    "find": "This one move is the whole idea",
+    "replace": [
+      "This single motion is the whole idea",
+      "That back-and-forth motion is the whole idea"
+    ],
+    "reason": "\"one move\" sounds like a game or dance step rather than physical oscillation; the first keeps the brief rhythm, while the second names the motion directly."
+  },
+  {
+    "find": "While most of its mass is around the outside, it is actually fixed to the spring's inner end.",
+    "replace": [
+      "Most of its mass sits at the rim, and its center is fixed to the spring's inner end.",
+      "Fixed to the spring's inner end, it concentrates most of its mass at the rim."
+    ],
+    "reason": "\"While ... actually\" sets up a false contrast and \"around the outside\" is vague; the first pairs the two facts plainly, while the second folds them into one tighter clause."
+  },
+  {
+    "find": "to a pace that the gears can count.",
+    "replace": [
+      "to a pace the gears can track.",
+      "to a pace the gears can handle."
+    ],
+    "reason": "Repeats \"count\" from the previous sentence and stretches the verb for gears; \"track\" highlights timekeeping, while \"handle\" highlights mechanical practicality."
+  },
+  {
+    "find": "The swing also takes about the same time whether it swings through a big angle or small angle",
+    "replace": [
+      "Each swing also takes about the same time whether the angle is wide or narrow",
+      "The wheel also takes about the same time per swing whether it turns through a wide angle or a narrow one"
+    ],
+    "reason": "Avoids repeating \"swing\" and tightens \"a big angle or small angle\"; the first is shorter, while the second keeps the wheel as the subject."
+  },
+  {
+    "find": "even while the watch winds down.",
+    "replace": [
+      "even as it winds down.",
+      "even as the mainspring unwinds."
+    ],
+    "reason": "Avoids repeating \"watch\" in the same sentence; the first stays simple, while the second is more physically precise."
+  },
+  {
+    "find": "so a knock to your wrist, or turning it upside down, barely changes its rhythm.",
+    "replace": [
+      "so a knock to your wrist, or flipping the watch upside down, barely changes its rhythm."
+    ],
+    "reason": "Clarifies what \"it\" refers to, since \"your wrist\" is the nearest noun before \"turning it upside down\"."
+  },
+  {
+    "find": "because things would be off by a few percent.",
+    "replace": [
+      "because my measurements would be off by a few percent.",
+      "because the cuts would be off by a few percent."
+    ],
+    "reason": "\"things\" is vague; the first points to measuring errors, while the second points to woodworking cuts."
+  },
+  {
+    "find": "a simple, everyday, purely mechanical system and tweak it to be 99.99% accurate!",
+    "replace": [
+      "an everyday, purely mechanical watch and regulate it to 99.99% accuracy!",
+      "an everyday, purely mechanical system and tune it to 99.99% accuracy!"
+    ],
+    "reason": "Calling a mechanical watch \"simple\" undercuts the intricate mechanism you are explaining, and \"tweak it to be\" is clunky; the first uses watchmaking terms, while the second stays closer to your casual phrasing."
+  },
+  {
+    "find": "The _escape wheel_ is being turned by a mechanism we'll explain soon, so it's hidden on this diagram.",
+    "replace": [
+      "A hidden mechanism (which we'll explain soon) pushes the _escape wheel_.",
+      "The _escape wheel_ is driven by a mechanism we'll explain soon, so we've left it out of this figure."
+    ],
+    "reason": "Cuts the wordy passive \"is being turned by\" and fixes the awkward \"on this diagram\"; the first leads with the driving force, while the second keeps the escape wheel as the subject."
+  },
+  {
+    "find": "stick in the wheel's teeth:",
+    "replace": [
+      "reach into the wheel's teeth:",
+      "catch the wheel's teeth:"
+    ],
+    "reason": "\"stick in\" sounds accidentally jammed rather than deliberately engaged; the first describes the geometry, while the second describes the action."
+  },
+  {
+    "find": "On its staff is a small _impulse jewel_,",
+    "replace": [
+      "Attached to its axle is a small _impulse jewel_,",
+      "On its axle (called a _staff_) is a small _impulse jewel_,"
+    ],
+    "reason": "\"staff\" is watchmaking jargon that has not been defined yet; the first uses plain English, while the second introduces the term gently."
+  },
+  {
+    "find": "On the swing back, it flips it the other way.",
+    "replace": [
+      "On the swing back, the jewel flips the fork the other way.",
+      "On the return swing, it flips the fork the other way."
+    ],
+    "reason": "Uses \"it\" twice for two different parts (the jewel and the fork); the first names both parts, while the second names only the fork to stay shorter."
+  },
+  {
+    "find": "sixty ticks brings it all the way around.",
+    "replace": [
+      "sixty ticks bring it all the way around."
+    ],
+    "reason": "Matches the plural subject \"sixty ticks\" with a plural verb."
+  },
+  {
+    "find": "to make a full 360° turn.",
+    "replace": [
+      "to make a full turn."
+    ],
+    "reason": "\"full 360°\" is redundant, and \"a full turn\" matches the table heading directly below."
+  },
+  {
+    "find": "so the teeth go past each other one for one,",
+    "replace": [
+      "so they advance tooth for tooth,",
+      "so the teeth mesh one for one,"
+    ],
+    "reason": "Meshing teeth engage rather than passing each other; the first emphasizes motion, while the second keeps your \"one for one\" cadence."
+  },
+  {
+    "find": "must be as long as a tooth and its gap on the other.",
+    "replace": [
+      "must be as wide as a tooth and its gap on the other."
+    ],
+    "reason": "\"wide\" describes the spacing along the rim more clearly than \"long\", which can sound like tooth height."
+  },
+  {
+    "find": "they move on one tick at a time,",
+    "replace": [
+      "they advance one tick at a time,",
+      "they step forward one tick at a time,"
+    ],
+    "reason": "\"move on\" sounds idiomatic rather than mechanical; \"advance\" is concise, while \"step forward\" echoes the escapement's steps."
+  },
+  {
+    "find": "The big gear pushing the small gear (pinion) is the force turning the escape wheel.",
+    "replace": [
+      "The big gear pushes the pinion, and that force drives the escape wheel.",
+      "It's the big gear pushing on the pinion that turns the escape wheel."
+    ],
+    "reason": "Untangles the clunky gerund subject and avoids re-explaining \"pinion\" right after defining it; the first breaks the cause and effect into two clear halves, while the second stays more conversational."
+  },
+  {
+    "find": "and have a gear that's 60 times bigger than the small gear.",
+    "replace": [
+      "and pair the second hand's pinion with a gear 60 times larger.",
+      "and use a gear 60 times wider than its pinion."
+    ],
+    "reason": "\"have a gear\" is weak phrasing and \"the small gear\" is ambiguous; the first names the pinion explicitly, while the second is shorter."
+  },
+  {
+    "find": "how small you can manufacture the small gear,",
+    "replace": [
+      "how small you can make a pinion,",
+      "how tiny a pinion can be manufactured,"
+    ],
+    "reason": "Avoids repeating \"small\" and using \"manufacture\" awkwardly; the first is plainer, while the second keeps the manufacturing angle."
+  },
+  {
+    "find": "a lot of teeth which adds to the cost.",
+    "replace": [
+      "hundreds of teeth, which drives up the cost.",
+      "so many teeth, which adds to the cost."
+    ],
+    "reason": "Fixes the missing comma and replaces the vague \"a lot of\"; the first makes the scale concrete, while the second stays closer to your wording."
+  },
+  {
+    "find": "So the watch slows in two stages.",
+    "replace": [
+      "So the watch slows the rotation in two stages.",
+      "So the gear train steps the speed down in two stages."
+    ],
+    "reason": "\"the watch slows\" can read as the watch losing time; the first keeps your simple verb, while the second is more mechanically precise."
+  },
+  {
+    "find": "The center wheel pushes the third wheel which pushes the fourth wheel which pushes the escape wheel.",
+    "replace": [
+      "The center wheel pushes the third wheel, which pushes the fourth wheel, which pushes the escape wheel."
+    ],
+    "reason": "Adds commas so the chained clauses are easier to scan without losing the rhythmic repetition."
+  },
+  {
+    "find": "it does one slow unwind over a day or two.",
+    "replace": [
+      "it unwinds slowly over a day or two.",
+      "it unwinds in one slow release over a day or two."
+    ],
+    "reason": "\"does one slow unwind\" uses \"unwind\" awkwardly as a noun; the first is direct, while the second keeps the emphasis on a single continuous release."
+  },
+  {
+    "find": "The spring keeps its length, so its coils draw in toward the center.",
+    "replace": [
+      "Because the ribbon stays the same length, its coils pull in toward the center."
+    ],
+    "reason": "\"keeps its length\" sounds stiff, and leading with \"Because\" makes the cause and effect clearer."
+  },
+  {
+    "find": "When wound away from its rest shape, the dashed line, it pushes back, as the hairspring does.",
+    "replace": [
+      "Wound away from its rest shape (the dashed line), it pushes back just as the hairspring does."
+    ],
+    "reason": "Replaces four choppy commas with parentheses for a smoother read."
+  },
+  {
+    "find": "A tiny one-way ratchet locks the axle (_arbor_) so it can only turn one way.",
+    "replace": [
+      "A tiny ratchet locks the arbor so it can turn only one way.",
+      "A tiny one-way ratchet keeps the arbor from spinning backward."
+    ],
+    "reason": "Avoids repeating \"one-way\" / \"one way\" and re-defining \"arbor\"; the first explains the constraint, while the second states directly what it prevents."
+  },
+  {
+    "find": "The block is gone, and the outer end swings around until the spring lies on its rest shape again.",
+    "replace": [
+      "With the outer end freed, it whips around until the spring settles back into its rest shape.",
+      "The catch is gone, and the outer end swings around until the spring returns to its rest shape."
+    ],
+    "reason": "\"The block\" has not been mentioned in this section and \"lies on its rest shape\" is awkward; the first ties back to releasing the outer end with a livelier verb, while the second stays closer to your structure."
+  },
+  {
+    "find": "That fling is the energy that the winding put in.",
+    "replace": [
+      "That snap is the energy you put in by winding it.",
+      "That burst of motion is the energy stored by winding."
+    ],
+    "reason": "\"fling\" suggests throwing an object rather than a spring uncoiling; the first keeps the punchy, direct voice, while the second is more technical."
+  },
+  {
+    "find": "by its outer end turning the barrel.",
+    "replace": [
+      "its outer end has to turn the barrel.",
+      "by using its outer end to turn the barrel."
+    ],
+    "reason": "Untangles the awkward gerund phrase \"by its outer end turning\"; the first is punchier, while the second keeps the \"by...\" phrasing."
+  },
+  {
+    "find": "move back out to the wall.",
+    "replace": [
+      "expand back out against the barrel wall.",
+      "press back out toward the barrel wall."
+    ],
+    "reason": "Names which wall you mean and gives a clearer picture of the coils unwinding."
+  },
+  {
+    "find": "Unlike the 60:1, a 12:1 gear is doable.",
+    "replace": [
+      "Unlike a 60:1 reduction, a single 12:1 gear pair is doable.",
+      "Unlike 60:1, a 12:1 gear ratio is doable in one step."
+    ],
+    "reason": "Adds the missing noun after \"60:1\" and clarifies that a ratio requires a pair of gears, not one gear; the first emphasizes the hardware, while the second emphasizes the ratio."
+  },
+  {
+    "find": "But the hour hand on that wheel's axle (_arbor_) is off center!",
+    "replace": [
+      "But putting the hour hand on that wheel's arbor leaves it off center!",
+      "But that wheel's arbor sits off center, so the hour hand would too!"
+    ],
+    "reason": "Drops the third parenthetical definition of \"arbor\" and frames the off-center placement as a hypothetical problem; the first focuses on mounting the hand, while the second leads with the wheel's position."
+  },
+  {
+    "find": "a pair of meshing gears turn opposite directions.",
+    "replace": [
+      "two meshing gears turn in opposite directions."
+    ],
+    "reason": "Fixes the subject-verb clash (\"a pair ... turn\") and adds the missing \"in\"."
+  },
+  {
+    "find": "The hour hand goes on the hour wheel, in the middle, under the minute hand, attached to a hollow tube (pipe) that slips _over_ the minute hand's axle.",
+    "replace": [
+      "The hour hand mounts on a hollow tube (called a _pipe_) that slips _over_ the minute hand's axle, centering the hour wheel right beneath the minute hand.",
+      "The hour wheel sits in the center on a hollow tube that slips _over_ the minute hand's axle, placing the hour hand right under the minute hand."
+    ],
+    "reason": "Untangles five stacked prepositional phrases; the first introduces \"pipe\" properly, while the second cuts the jargon for smoother reading."
+  },
+  {
+    "find": "The hour hand is driven by a pair of gears totaling 12:1.",
+    "replace": [
+      "The hour hand is driven by two pairs of gears totaling 12:1.",
+      "The hour hand is driven by a two-step gear train totaling 12:1."
+    ],
+    "reason": "Contradicts the previous section, which uses two pairs (3:1 and 4:1) rather than one; the first fixes the count directly, while the second focuses on the two-step reduction."
+  }
+]

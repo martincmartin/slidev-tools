@@ -1,0 +1,44 @@
+[
+  {
+    "find": "Before we go on, something that trips people up until they think it through.",
+    "replace": [
+      "Before we go on, consider something that trips people up until they think it through.",
+      "Before we go on, here is something that trips people up until they think it through."
+    ],
+    "reason": "Sentence fragment; adding a verb makes it a complete sentence while preserving the conversational tone."
+  },
+  {
+    "find": "sixty ticks brings it all the way around.",
+    "replace": ["sixty ticks bring it all the way around."],
+    "reason": "Subject-verb agreement: \"ticks\" is plural, so it takes \"bring\"."
+  },
+  {
+    "find": "A second hand that just moves back and forth isn't very useful.",
+    "reason": "In the previous section, we haven't introduced the second hand yet—the text only mentioned the balance wheel swinging once every two seconds. Consider referring to \"a hand\" or \"timekeeping\" generally here, or introducing the second hand briefly first."
+  },
+  {
+    "find": "The gears do not spin freely any more:",
+    "replace": ["The gears do not spin freely anymore:"],
+    "reason": "\"Anymore\" is standard in American English (which the article uses elsewhere, such as \"color\" and \"center\")."
+  },
+  {
+    "find": "So we could try the same trick, and have a gear that's 60 times bigger than the small gear.",
+    "replace": ["So we could try the same trick and use a gear that's 60 times bigger than the small gear."],
+    "reason": "Removes an unnecessary comma in a compound predicate and replaces \"have\" with the more precise \"use\"."
+  },
+  {
+    "find": "And it would have a lot of teeth which adds to the cost.",
+    "replace": ["And it would need many teeth, which adds to the cost.", "And it would have a lot of teeth, which adds to the cost."],
+    "reason": "Adds a required comma before the non-restrictive relative clause \"which adds to the cost\"; the first option also tightens \"have a lot of\"."
+  },
+  {
+    "find": "Because the ratchet stops the arbor from turning backwards,",
+    "replace": ["Because the ratchet stops the arbor from turning backward,"],
+    "reason": "Consistency with \"backward\" used later in the Hour Hand section (standard American English)."
+  },
+  {
+    "find": "Unlike the 60:1, a 12:1 gear is doable.",
+    "replace": ["Unlike a 60:1 reduction, a 12:1 gear ratio is doable.", "Unlike the 60:1 ratio, a 12:1 gear is doable."],
+    "reason": "\"The 60:1\" acts as an incomplete noun phrase; adding \"ratio\" or \"reduction\" makes it clearer and smoother."
+  }
+]

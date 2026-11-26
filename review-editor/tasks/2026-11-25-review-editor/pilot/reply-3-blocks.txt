@@ -1,0 +1,184 @@
+Reason: Clarifies what "one" refers to and tightens the opening sentence so it doesn't sound slightly casual ("modern one").
+<<<<<<< FIND
+This page explains how a modern one works.
+=======
+This page explains how a modern mechanical watch works.
+>>>>>>> REPLACE
+
+Reason: Avoids repeating "page" three times in two sentences and smooths the transition.
+<<<<<<< FIND
+This web page was partially inspired by Bartosz Ciechanowski's [Mechanical
+Watch](https://ciechanow.ski/mechanical-watch/) page.  You can think of this
+page as a simpler introduction or background.  When you're finished with this,
+that page gives more depth.
+=======
+This article was partially inspired by Bartosz Ciechanowski's [Mechanical
+Watch](https://ciechanow.ski/mechanical-watch/) post. Think of this as a
+simpler introduction; once you're done here, his post goes into much greater
+depth.
+>>>>>>> REPLACE
+
+Reason: Eliminates the redundant "which a dashed line shows" clause and makes the figure description punchier.
+<<<<<<< FIND
+[Figure: A diving board over a pool. It bends, is let go, and swings up and
+down past its straight shape, which a dashed line shows. The label reads:
+"Bend it away from straight, it pushes back".]
+=======
+[Figure: A diving board over a pool. It bends, is let go, and swings up and
+down past its straight rest shape (shown as a dashed line). The label reads:
+"Bend it away from straight, it pushes back".]
+>>>>>>> REPLACE
+
+Reason: Fixes a slight parallelism issue ("big angle or small angle") by adding "a".
+<<<<<<< FIND
+The swing also takes
+about the same time whether it swings through a big angle or small angle
+(_isochronism_).
+=======
+The swing also takes
+about the same time whether it swings through a big angle or a small angle
+(_isochronism_).
+=======
+The swing also takes
+about the same time whether the angle is big or small (_isochronism_).
+>>>>>>> REPLACE
+
+Reason: Resolves an ambiguous pronoun ("it" could refer to "your wrist" rather than "the watch").
+<<<<<<< FIND
+A heavy wheel
+carries its own momentum, so a knock to your wrist, or turning it upside down,
+barely changes its rhythm.
+=======
+A heavy wheel
+carries its own momentum, so a knock to your wrist, or turning the watch upside down,
+barely changes its rhythm.
+>>>>>>> REPLACE
+
+Reason: Avoids repeating "everyday" so close to its use two paragraphs earlier ("even an everyday Seiko or Citizen").
+<<<<<<< FIND
+So it kind of
+blows my mind that, for $100, I can get a simple, everyday, purely mechanical
+system and tweak it to be 99.99% accurate!
+=======
+So it kind of
+blows my mind that, for $100, I can get a simple, off-the-shelf, purely mechanical
+system and tweak it to be 99.99% accurate!
+=======
+So it kind of
+blows my mind that, for $100, I can get a standard, purely mechanical
+system and tweak it to be 99.99% accurate!
+>>>>>>> REPLACE
+
+Reason: "Stick in" sounds like the stones are jammed; "catch" or "sit between" describes the action more accurately.
+<<<<<<< FIND
+Its two prongs (called _stones_) stick in the wheel's teeth: a tooth lands on a
+stone, and the wheel stops.
+=======
+Its two prongs (called _stones_) catch the wheel's teeth: a tooth lands on a
+stone, and the wheel stops.
+>>>>>>> REPLACE
+
+Reason: Smooths the rhythm of the two-clause sentence and avoids repeating "stone" three times in two sentences.
+<<<<<<< FIND
+It's actually a
+synthetic ruby or sapphire, so it really is a jewel, a precious stone.
+=======
+It's actually a
+synthetic ruby or sapphire, so it really is a precious stone.
+>>>>>>> REPLACE
+
+Reason: Fixes a subject-verb agreement error ("sixty ticks" is plural, so "bring" rather than "brings").
+<<<<<<< FIND
+Each tick is one second, and sixty ticks brings it all the way around.
+=======
+Each tick is one second, and sixty ticks bring it all the way around.
+>>>>>>> REPLACE
+
+Reason: Clarifies what "that" refers to and fixes a small phrasing bump ("to make the hairspring slow enough to see" sounds like the spring is moving too fast to be visible, rather than its oscillations being too fast to follow).
+<<<<<<< FIND
+This watch ticks once a second, to make the hairspring slow enough to
+see.
+=======
+This watch ticks once a second so you can easily follow the hairspring's motion.
+>>>>>>> REPLACE
+
+Reason: Maintains consistent terminology—earlier and later paragraphs call this gear the "big gear," whereas "big wheel" appears only here.
+<<<<<<< FIND
+What turns the big wheel?
+=======
+What turns the big gear?
+>>>>>>> REPLACE
+
+Reason: Adds a missing comma before the non-restrictive "which" clause and trims wordiness.
+<<<<<<< FIND
+And it would have a lot of teeth which adds to
+the cost.
+=======
+And it would need a lot of teeth, which adds to
+the cost.
+>>>>>>> REPLACE
+
+Reason: Fixes a preposition error ("in the opposite direction from" or "the opposite way from," not "the opposite direction from").
+<<<<<<< FIND
+Plus, it would turn the wrong way, counterclockwise, because every gear
+turns the opposite direction from the one it meshes with.
+=======
+Plus, it would turn the wrong way—counterclockwise—because every gear
+turns in the opposite direction from the one it meshes with.
+>>>>>>> REPLACE
+
+Reason: Adds missing commas around the non-restrictive "which" clauses for smoother reading.
+<<<<<<< FIND
+The center wheel pushes the third wheel which pushes the fourth wheel
+which pushes the escape wheel.
+=======
+The center wheel pushes the third wheel, which pushes the fourth wheel,
+which pushes the escape wheel.
+>>>>>>> REPLACE
+
+Reason: Fixes a comma splice/unclear appositive ("its rest shape, the dashed line") and clarifies the reference.
+<<<<<<< FIND
+When wound away from its rest shape, the dashed line, it pushes back, as the
+hairspring does.
+=======
+When wound away from its rest shape (shown by the dashed line), it pushes back, just as the
+hairspring does.
+>>>>>>> REPLACE
+
+Reason: Keeps terminology consistent with the previous figure caption, which calls the anchor a "stud" rather than a "block."
+<<<<<<< FIND
+The block is gone, and the outer end swings around until the spring lies on its
+rest shape again.
+=======
+The stud is gone, and the outer end swings around until the spring lies on its
+rest shape again.
+>>>>>>> REPLACE
+
+Reason: Improves flow by connecting two choppy sentences and clarifies what "60:1" refers to.
+<<<<<<< FIND
+The hour hand must turn twice a day.  That's once every twelve hours. Unlike the
+60:1, a 12:1 gear is doable.
+=======
+The hour hand must turn twice a day, or once every twelve hours. Unlike the
+60:1 ratio for the minute hand, a single 12:1 gear pair is doable.
+>>>>>>> REPLACE
+
+Reason: Uses a clearer, standard phrasing for gear rotation direction.
+<<<<<<< FIND
+And it
+would run backward (counterclockwise): a pair of meshing gears turn opposite
+directions.
+=======
+And it
+would run backward (counterclockwise), because a pair of meshing gears turns in opposite
+directions.
+>>>>>>> REPLACE
+
+Reason: Trims repetitive phrasing ("in the middle, under the minute hand") and clarifies how the pipe fits onto the minute hand's axle.
+<<<<<<< FIND
+The hour hand goes on the hour wheel, in the middle, under the minute
+hand, attached to a hollow tube (pipe) that slips _over_ the minute hand's axle.
+=======
+The hour hand sits in the center, under the minute hand, attached to a hollow
+pipe on the hour wheel that slips _over_ the minute hand's axle.
+>>>>>>> REPLACE

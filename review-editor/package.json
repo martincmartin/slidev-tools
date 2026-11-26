@@ -1,0 +1,167 @@
+{
+  "name": "review-editor",
+  "displayName": "Review Editor",
+  "description": "Shows an LLM's review of a talk's narration in slides.md: apply, dismiss or edit each suggestion.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "main": "./extension/extension.ts",
+  "files": [
+    "extension/extension.ts",
+    "extension/review.svg",
+    "src/*.ts"
+  ],
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "reviewEditor.load",
+        "title": "Load Suggestions from Clipboard",
+        "category": "Review",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "reviewEditor.clear",
+        "title": "Clear Suggestions",
+        "category": "Review",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "reviewEditor.apply",
+        "title": "Apply",
+        "category": "Review",
+        "icon": "$(check)"
+      },
+      {
+        "command": "reviewEditor.dismiss",
+        "title": "Dismiss",
+        "category": "Review",
+        "icon": "$(close)"
+      },
+      {
+        "command": "reviewEditor.reopen",
+        "title": "Reopen",
+        "category": "Review",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "reviewEditor.reveal",
+        "title": "Show",
+        "category": "Review"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "reviewEditor",
+          "title": "Review",
+          "icon": "extension/review.svg"
+        }
+      ]
+    },
+    "views": {
+      "reviewEditor": [
+        {
+          "id": "reviewEditor.suggestions",
+          "name": "Review"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "reviewEditor.suggestions",
+        "contents": "No review is open. Copy an LLM's reply, open the deck's slides.md, then load it.\n[Load Suggestions from Clipboard](command:reviewEditor.load)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "reviewEditor.load",
+          "when": "view == reviewEditor.suggestions",
+          "group": "navigation"
+        },
+        {
+          "command": "reviewEditor.clear",
+          "when": "view == reviewEditor.suggestions",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "reviewEditor.apply",
+          "when": "view == reviewEditor.suggestions && viewItem == open-edit",
+          "group": "inline"
+        },
+        {
+          "command": "reviewEditor.dismiss",
+          "when": "view == reviewEditor.suggestions && viewItem =~ /^open-/",
+          "group": "inline"
+        },
+        {
+          "command": "reviewEditor.reopen",
+          "when": "view == reviewEditor.suggestions && viewItem =~ /^(applied|dismissed)-/",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "reviewEditor.apply",
+          "when": "false"
+        },
+        {
+          "command": "reviewEditor.dismiss",
+          "when": "false"
+        },
+        {
+          "command": "reviewEditor.reopen",
+          "when": "false"
+        },
+        {
+          "command": "reviewEditor.reveal",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.1",
+      "onFail": "download"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.21.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p .",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\"",
+    "validate": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm test:vscode",
+    "test:vscode": "node scripts/test-vscode.ts",
+    "extension:package": "vsce package --no-dependencies --allow-missing-repository --skip-license --no-rewrite-relative-links --out review-editor.vsix",
+    "extension:install": "pnpm extension:package && code --install-extension review-editor.vsix"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "@types/vscode": "1.146.0",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}

@@ -1,0 +1,141 @@
+// The extension's tests, in a real VS Code: `pnpm test:vscode` runs them
+// (scripts/test-vscode.ts). VS Code calls `run`; a test fails if it
+// throws.
+
+import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import * as vscode from "vscode";
+import type { ReviewEditorApi } from "../extension.ts";
+
+const SLIDES = [
+  "---",
+  "title: Clock",
+  "---",
+  "",
+  "# The Clock",
+  "",
+  "<!-- narration",
+  "The clock on the wall stopped at noon, and nobody knew why. The clock was",
+  "old.",
+  "-->",
+  "",
+].join("\n");
+
+const REPLY = [
+  "Here are my suggestions:",
+  "",
+  "```json",
+  JSON.stringify([
+    {
+      find: "stopped at noon",
+      replace: ["stopped at midday", "stopped at twelve o'clock sharp"],
+      reason: "Plainer.",
+    },
+    { find: "nobody knew why", reason: "Say why." },
+    { find: "The Clock", replace: ["A Clock"], reason: "A title." },
+  ]),
+  "```",
+].join("\n");
+
+/** Waits until `ready` is true, for at most two seconds. */
+async function until(ready: () => boolean): Promise<void> {
+  for (let tries = 0; tries < 40 && !ready(); tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+export async function run(): Promise<void> {
+  const extension = vscode.extensions.getExtension<ReviewEditorApi>(
+    "local.review-editor",
+  );
+  assert.ok(extension, "the extension is installed");
+  const api = await extension.activate();
+  const directory = await mkdtemp(join(tmpdir(), "review-editor-"));
+  try {
+    const path = join(directory, "slides.md");
+    await writeFile(path, SLIDES);
+    const document = await vscode.workspace.openTextDocument(path);
+    await vscode.window.showTextDocument(document);
+
+    // the reply as an argument: the clipboard is the user's
+    await vscode.commands.executeCommand("reviewEditor.load", REPLY);
+    const review = api.review(document.uri);
+    assert.ok(review, "the reply is loaded");
+    const [edit, comment, title] = review.suggestions;
+    assert.ok(edit?.kind === "edit" && comment && title);
+    const places = review.places(document.getText());
+    assert.deepEqual(
+      review.suggestions.map((suggestion) => places.get(suggestion)?.kind),
+      ["once", "once", "missing"],
+    );
+
+    // VS Code makes these commands for the activity bar's container and its
+    // view; each throws "command not found" if they do not exist
+    await vscode.commands.executeCommand(
+      "workbench.view.extension.reviewEditor",
+    );
+    await vscode.commands.executeCommand("reviewEditor.suggestions.focus");
+    await vscode.window.showTextDocument(document);
+
+    const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>(
+      "vscode.executeCodeLensProvider",
+      document.uri,
+    );
+    const titles = lenses.map((lens) => lens.command?.title ?? "");
+    assert.ok(
+      titles.some((text) => text.includes("#1.2")),
+      titles.join(" | "),
+    );
+    assert.ok(titles.some((text) => text.includes("Say why.")));
+    assert.equal(titles.filter((text) => text.includes("Dismiss")).length, 2);
+
+    const noon = document.getText().indexOf("noon");
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      "vscode.executeHoverProvider",
+      document.uri,
+      document.positionAt(noon),
+    );
+    const hoverText = hovers
+      .flatMap((hover) => hover.contents)
+      .map((content) =>
+        content instanceof vscode.MarkdownString ? content.value : "",
+      )
+      .join("\n")
+      // `appendText` writes each space as `&nbsp;`
+      .replaceAll("&nbsp;", " ");
+    assert.match(hoverText, /Plainer\./);
+    assert.match(hoverText, /twelve o'clock sharp/);
+
+    const ref = { uri: document.uri.toString(), number: 1 };
+    await vscode.commands.executeCommand("reviewEditor.apply", ref, 1);
+    assert.equal(
+      document.getText(),
+      SLIDES.replace(
+        "stopped at noon, and nobody knew why. The clock was\nold.",
+        "stopped at twelve o'clock sharp, and nobody knew why. The\nclock was old.",
+      ),
+    );
+    assert.equal(review.status(edit), "applied");
+
+    await vscode.commands.executeCommand("undo");
+    await until(() => review.status(edit) === "open");
+    assert.equal(document.getText(), SLIDES);
+    assert.equal(review.status(edit), "open", "an undo opens the edit again");
+
+    const commentRef = { uri: document.uri.toString(), number: 2 };
+    await vscode.commands.executeCommand("reviewEditor.dismiss", commentRef);
+    assert.equal(review.status(comment), "dismissed");
+    await vscode.commands.executeCommand("reviewEditor.reopen", commentRef);
+    assert.equal(review.status(comment), "open");
+
+    await vscode.commands.executeCommand("reviewEditor.clear");
+    assert.equal(api.review(document.uri), undefined);
+    await vscode.commands.executeCommand(
+      "workbench.action.revertAndCloseActiveEditor",
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "find": "In 1675 Christiaan Huygens",
+    "replace": "In 1675, Christiaan Huygens",
+    "reason": "Adds a comma after the introductory year to match the punctuation used throughout the rest of the article."
+  },
+  {
+    "find": "outer end is held still",
+    "replace": "outer end is held in place",
+    "reason": "Uses a more natural mechanical phrase and matches the wording used later in the Mainspring section."
+  },
+  {
+    "find": "In this drawing it swings once every two seconds, and the rest of the watch follows that beat.",
+    "replace": "In this figure, it swings back and forth once every two seconds (one second each way), and the rest of the watch follows that rhythm.",
+    "reason": "Replaces \"drawing\" with \"figure\" for the animated 3D model, clarifies that two seconds is a full back-and-forth cycle, and avoids implying a two-second beat that contradicts the one-second tick introduced later."
+  },
+  {
+    "find": "it does not stop at straight.",
+    "replace": "it does not stop when it is straight.",
+    "reason": "Fixes the awkward phrase \"stop at straight,\" which uses an adjective as a noun."
+  },
+  {
+    "find": "Take hold of the slider under the next picture, and drag it to the right.",
+    "replace": "Drag the slider under the next figure to the right.",
+    "reason": "Cuts the wordy \"Take hold of\" and replaces \"picture\" with \"figure\" to match the interactive 3D visuals and the simpler slider instructions used elsewhere."
+  },
+  {
+    "find": "\"Bend\" becomes \"wind\", and \"straight\" becomes \"rest\".",
+    "replace": "Bending becomes winding, and the straight line becomes the coiled rest shape.",
+    "reason": "Eliminates the \"wind\" (breeze vs. coil) misreading, fixes the broken contrast between \"straight\" and \"rest\" (since straight was already the board's rest shape), and echoes the wording of the previous paragraph."
+  },
+  {
+    "find": "It overshoots and swings, just as the board did.",
+    "replace": "It overshoots and oscillates, just as the board did.",
+    "reason": "Reinforces the term \"oscillates\" introduced two paragraphs earlier and avoids implying that a diving board \"swings.\""
+  },
+  {
+    "find": "This one move is the whole idea of the hairspring.",
+    "replace": "This back-and-forth motion is the whole idea of the hairspring.",
+    "reason": "Replaces the vague, awkward phrase \"This one move\" with a clearer description of the spring's repeated motion."
+  }
+]
