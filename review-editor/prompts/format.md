@@ -16,7 +16,8 @@ of them in one JSON array, in one code block:
 Follow these rules:
 
 1. Copy `find` exactly from the article: the same words, punctuation and
-   Markdown marks (such as `_` and `**`). Keep `find` in one paragraph. Do
+   Markdown marks (such as `_` and `**`). Keep its punctuation even when it
+   breaks the writing guidance. Keep `find` in one paragraph. Do
    not put a bold label in `find`, such as "**Aside: …**", "**Caption, step
    1:**" or "**Credit:**", or the `[Figure:` mark: the program cannot find
    them. To change a figure's words, quote only the words.

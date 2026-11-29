@@ -10,6 +10,8 @@ rules in `../AGENTS.md` also apply here.
 
 Before you…
 
+- write or change review guidance or suggested article text: the
+  `public-writing` skill and `docs/review.md`, "Writing guidance".
 - change the steps of a review, a command, or a script's arguments:
   `README.md`, "Review an article".
 - ask an LLM for a review, check or apply a reply, or change the prompts

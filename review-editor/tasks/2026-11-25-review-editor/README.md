@@ -23,3 +23,7 @@ read the article (`prompts/intro.md`) come before the article. What to look
 for (`criteria.md`, which was part of `review.md`), the format, and a lead-in
 to the author's notes (`notes.md`) come after it. The notes, which the
 author typed at the end of the first paragraph, now go at the end.
+
+2026-11-29: the prompt generator now includes the installed public-writing
+skill's body in place of `prompts/criteria.md`. The comparison and choice
+are in [the public-writing task](../2026-11-29-public-writing/PLAN.md).

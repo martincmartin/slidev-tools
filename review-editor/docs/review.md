@@ -1,44 +1,76 @@
 # A review of a talk's article
 
-**Covers:** the prompt for an LLM's review of a talk's article, the format
-of its reply, how to check the reply and apply it to `slides.md` from the
-command line, how the new text is wrapped, and how the check finds each
-quote.
-**Read before** you check or apply a reply, or change the
-prompts (`prompts/`), the format, how a quote is found (`src/match.ts`), or
-how a reply is applied (`src/apply.ts`).
+**Covers:** the review prompt, its writing skill and the reply format.
+It also covers command-line checks and edits, text wrapping and quote
+matching in `slides.md`.
+**Read before** you change writing guidance, suggest article text, check
+or apply a reply, or change the prompts (`prompts/`), the format, quote
+matching (`src/match.ts`) or edits (`src/apply.ts`).
 **Tasks:**
-[`tasks/2026-11-25-review-editor/`](../tasks/2026-11-25-review-editor/PLAN.md)
-(the options for the prompt, the format and the review tool, and the data).
+
+- [`tasks/2026-11-25-review-editor/`](../tasks/2026-11-25-review-editor/PLAN.md):
+  the options for the prompt, the format and the review tool, and the data.
+- [`tasks/2026-11-29-public-writing/`](../tasks/2026-11-29-public-writing/PLAN.md):
+  the source of writing guidance, and its overlap with the earlier criteria.
 
 The review is in a web chat, not through an API, so it costs nothing more
-than the chat's plan. The prompt is in this project, not in the chat (a Gem,
-for example), so it has one copy, under version control.
+than the chat's plan. This project holds the review protocol. The
+public-writing skill holds the writing guidance. The generator includes
+both in each message, so the chat needs no saved instructions.
 
 ## The prompt
 
 The steps of a review are in [`../README.md`](../README.md), "Review an
 article".
 
-`prompt.ts` prints the message, from the files in `prompts/` (`BEFORE` and
-`AFTER` in `prompt.ts` give their order):
+`prompt.ts` prints the message from the files in `prompts/` and the
+public-writing skill. `BEFORE` and `AFTER` in `prompt.ts` give the prompt
+files' order:
 
 1. `intro.md`: the task, and how to read the article.
 2. The article, from a file or from standard input, between `<article>` tags.
-3. `criteria.md`: what to look for.
+3. The public-writing skill's body, without its YAML metadata: what to
+   look for and how to write suggested alternatives.
 4. `format.md`: the rules of the reply's format.
 5. `notes.md`: the lead-in to your notes. It says that the notes override
    the instructions above them.
 
-The prompt files hold what is true of every review. Your notes, typed at the
-end of the message before you send, hold what is true of this one: what to
-focus on, for example.
+The prompt files and the skill hold what is true of every review. Your
+notes hold what is true of this review, such as its focus. Type them at the
+end of the message before you send it.
 
 **The article comes before the instructions, and your notes last.** Google's
 and Anthropic's prompt guides both advise that, for a long document, the
 instructions come after it. A model also uses what is at the start and the
 end of a long input better than what is in the middle. So only the frame
 that it needs to read the article comes before it.
+
+## Writing guidance
+
+Before you change writing guidance or suggest article text, read the
+`public-writing` skill. It covers clarity, machine-written patterns,
+punctuation, narrative, reasoning and voice. The review protocol adds the
+article's context, exact-quote rules and reply format.
+
+`WRITING_SKILL` in [`src/prompt.ts`](../src/prompt.ts) gives the default
+path in the user's `~/.agents/skills/` installation. The generator reads
+the file each time it runs. A web chat cannot read a local path, so the
+message includes the skill's text.
+
+For another installation, give its file with `--writing-skill`. For example:
+
+```bash
+node src/prompt.ts --writing-skill ~/Develop/agent-house/main/user/skills/public-writing/SKILL.md article.md
+```
+
+The option also works when the article comes from standard input. If the
+skill cannot be read, the command prints an error and exits with status 2.
+It prints no partial prompt.
+
+Apply the skill's guidance to suggested wording. Keep `find` faithful to
+the source, including punctuation that the skill would change. The
+author's notes at the end of the message can override the writing guidance,
+as they can override the other instructions.
 
 ## The format
 

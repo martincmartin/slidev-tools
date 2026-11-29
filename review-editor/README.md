@@ -14,6 +14,10 @@ pnpm install
 pnpm extension:install
 ```
 
+The prompt generator also needs the `public-writing` skill. Its location
+and the option for another location are in
+[`docs/review.md`](docs/review.md), "Writing guidance".
+
 `pnpm extension:install` installs the VS Code extension. Run it again after
 each change to the extension ([`docs/extension.md`](docs/extension.md),
 "Install").
@@ -31,8 +35,8 @@ each change to the extension ([`docs/extension.md`](docs/extension.md),
    that you review: the other parts make the message longer, and push the
    part that you want further from the instructions.
 
-   The clipboard now holds the message: the article, the review's
-   instructions, and at its end, a lead-in to your notes. Use
+   The clipboard now holds the message: the article, the public-writing
+   guidance, the reply format, and a lead-in to your notes. Use
    `node watch/article-text.ts`, not `pnpm article:text`: pnpm can write its
    own lines to standard output first, and they go into the message.
 
@@ -77,7 +81,7 @@ Delete `reply.txt` and `article.md` after: they are not part of the talk.
 
 ## Docs
 
-- [`docs/review.md`](docs/review.md): the prompt and the reply's format, the
-  check and `apply.ts`, how a quote is found, and how new text is wrapped.
+- [`docs/review.md`](docs/review.md): the prompt, its writing skill and the
+  reply's format; the check and `apply.ts`; quote matching and text wrapping.
 - [`docs/extension.md`](docs/extension.md): the VS Code extension.
 - [`AGENTS.md`](AGENTS.md): for an agent that changes this project.
