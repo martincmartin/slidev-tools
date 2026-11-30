@@ -27,3 +27,7 @@ author typed at the end of the first paragraph, now go at the end.
 2026-11-29: the prompt generator now includes the installed public-writing
 skill's body in place of `prompts/criteria.md`. The comparison and choice
 are in [the public-writing task](../2026-11-29-public-writing/PLAN.md).
+
+2026-11-30: the end of `prompts/format.md` now invites broader feedback on
+strengths and improvements, including structure and advice outside JSON
+replacements. The author's notes constrain this feedback too.

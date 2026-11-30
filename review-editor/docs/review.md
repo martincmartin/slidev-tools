@@ -74,8 +74,9 @@ as they can override the other instructions.
 
 ## The format
 
-The reply is one JSON array, in one code block. `prompts/format.md` gives
-its rules, with an example. Each item is a suggestion, with:
+The reply's suggestions are in one JSON array, in one code block.
+`prompts/format.md` gives its rules, with an example. Each item is a
+suggestion, with:
 
 - `find`: text copied from the article, once in it, in one paragraph.
 - `replace`: a list of one or more alternatives, of which the author
@@ -84,6 +85,9 @@ its rules, with an example. Each item is a suggestion, with:
   The check also takes one string for one alternative.
 - `reason`: why, or the comment.
 
+After the code block, the reply can discuss strengths and improvements,
+including structure and advice that does not fit a replacement. The
+author's notes constrain this feedback too. Read this feedback in the chat.
 If the reply has fenced code blocks, the check reads only them. So you can
 copy the whole reply, or only its code block.
 

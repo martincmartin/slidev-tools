@@ -71,4 +71,7 @@ edit of this example is not a target: give the number that the text needs.
 ]
 ```
 
-After the code block, you can give general feedback in a few paragraphs.
+After the code block, you can give broader feedback on what works well and
+what could improve. Include structural advice and other feedback that does
+not fit naturally into JSON replacements. Use specific examples from the
+article, explain why each point matters, and suggest concrete improvements.
