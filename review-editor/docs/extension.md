@@ -50,13 +50,17 @@ For each open suggestion that is once in the narration:
 
 - **An edit:** the words that its first alternative changes are struck out,
   and the new words follow them, on a green background (`wordHunks` in
-  `src/diff.ts`: a word diff, so that only the changed words show).
+  `src/diff.ts`: a word diff, so that only the changed words show). Each
+  punctuation mark is a token of its own: a comma added after a word shows
+  only the comma, and the word stays as it is.
 - **A comment:** its text is highlighted, with a dotted line under it.
 - **Above its first line:** a button for each alternative (`#3.1`, `#3.2`:
   suggestion 3, alternative 1 or 2), or one **Apply** if it has one, and
   **Dismiss**. A comment's button shows its reason.
-- **On the pointer:** its reason and all its alternatives in full, each
-  with an **Apply** link, and **Dismiss**.
+- **On the pointer:** its reason, an edit's original text, and all its
+  alternatives in full, each with an **Apply** link, and **Dismiss**. The
+  text is escaped by `plainMarkdown`, not `appendText`: `appendText` writes
+  each space as `&nbsp;`, and then a long line breaks inside a word.
 
 **The Review view** has its own icon in the activity bar (a speech bubble
 with a check, `extension/review.svg`), not a place in the Explorer: an
@@ -65,7 +69,7 @@ does not find it. It lists every suggestion of the review, in the order of
 the reply: open, applied and dismissed, and the ones that are not once in the
 narration. Such a suggestion says "not in the narration" (a title, for
 example) or "found 2 times". Change its text by hand. Its tooltip gives its
-reason and alternatives. A click on a suggestion shows its text in the
+reason, an edit's original text, and its alternatives. A click on a suggestion shows its text in the
 editor, selected. Its inline buttons apply (with a choice of alternative),
 dismiss, or open it again.
 

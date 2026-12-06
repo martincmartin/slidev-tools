@@ -46,6 +46,16 @@ function excerpt(text: string, length: number): string {
   return line.length > length ? `${line.slice(0, length - 1)}…` : line;
 }
 
+/** `text` as Markdown that shows it as it is, for a hover or a tooltip.
+ *  Not `MarkdownString.appendText`: it writes each space as `&nbsp;`, so a
+ *  long line cannot wrap, and VS Code breaks it inside a word. */
+function plainMarkdown(text: string): string {
+  return text
+    .replace(/[\\`*_{}[\]()#+\-!~<>&|$]/g, "\\$&")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n\n");
+}
+
 function rangeOf(document: vscode.TextDocument, span: Span): vscode.Range {
   return new vscode.Range(
     document.positionAt(span.start),
@@ -204,6 +214,7 @@ class ReviewEditor implements vscode.Disposable {
           }
           if (hunk.added === "") continue;
           const end = editor.document.positionAt(hunk.removed.end);
+          const space = (shown: boolean): string => (shown ? "0.3em" : "0");
           added.push({
             range: new vscode.Range(end, end),
             renderOptions: {
@@ -212,7 +223,7 @@ class ReviewEditor implements vscode.Disposable {
                 backgroundColor: new vscode.ThemeColor(
                   "diffEditor.insertedTextBackground",
                 ),
-                margin: "0 0 0 0.3em",
+                margin: `0 ${space(hunk.spaceAfter)} 0 ${space(hunk.spaceBefore)}`,
               },
             },
           });
@@ -478,16 +489,17 @@ class Hovers implements vscode.HoverProvider {
       const ref = this.#editor.ref(document, suggestion);
       const link = (command: string, args: unknown[]): string =>
         `command:${command}?${encodeURIComponent(JSON.stringify(args))}`;
-      markdown.appendMarkdown(`**#${String(suggestion.number)}** `);
-      markdown.appendText(suggestion.reason);
-      markdown.appendMarkdown("\n\n");
+      markdown.appendMarkdown(
+        `**#${String(suggestion.number)}** ${plainMarkdown(suggestion.reason)}\n\n`,
+      );
       if (suggestion.kind === "edit") {
+        markdown.appendMarkdown(
+          `Original: ${plainMarkdown(suggestion.find)}\n\n`,
+        );
         suggestion.alternatives.forEach((alternative, index) => {
           markdown.appendMarkdown(
-            `[$(check) Apply ${String(index + 1)}](${link("reviewEditor.apply", [ref, index])}): `,
+            `[$(check) Apply ${String(index + 1)}](${link("reviewEditor.apply", [ref, index])}): ${plainMarkdown(alternative)}\n\n`,
           );
-          markdown.appendText(alternative);
-          markdown.appendMarkdown("\n\n");
         });
       }
       markdown.appendMarkdown(
@@ -530,12 +542,11 @@ class Suggestions implements vscode.TreeDataProvider<Ref> {
       `#${String(suggestion.number)} ${excerpt(suggestion.find, 50)}`,
     );
     item.description = describe(review, suggestion, place);
-    const tooltip = new vscode.MarkdownString();
-    tooltip.appendText(suggestion.reason);
+    const tooltip = new vscode.MarkdownString(plainMarkdown(suggestion.reason));
     if (suggestion.kind === "edit") {
+      tooltip.appendMarkdown(`\n\nOriginal: ${plainMarkdown(suggestion.find)}`);
       for (const alternative of suggestion.alternatives) {
-        tooltip.appendMarkdown("\n\n→ ");
-        tooltip.appendText(alternative);
+        tooltip.appendMarkdown(`\n\n→ ${plainMarkdown(alternative)}`);
       }
     }
     item.tooltip = tooltip;

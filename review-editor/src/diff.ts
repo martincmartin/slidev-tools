@@ -1,56 +1,68 @@
 // The words that an edit changes: a word diff of the source text and an
 // alternative, so that an editor can show only the changed words
-// (docs/extension.md, "What you see").
+// (docs/extension.md, "What you see"). A mark of punctuation is a token of
+// its own, so that a comma added after a word does not change the word.
 
 import { normalQuote } from "./match.ts";
 import type { Span } from "./match.ts";
 
-/** One change of words: the source text in `removed` (empty for words
- *  only added) gives way to `added` (empty for words only removed). */
+/** One change of tokens: the source text in `removed` (empty for tokens
+ *  only added) gives way to `added` (empty for tokens only removed). */
 export interface Hunk {
   readonly removed: Span;
   readonly added: string;
+  /** Whether to show a space between the text before `removed.end` and
+   *  `added`: the struck-out text ends there, or the alternative has a
+   *  space before `added`. */
+  readonly spaceBefore: boolean;
+  /** Whether to show a space between `added` and the source text after
+   *  `removed.end`: the alternative has a space after `added`, and the
+   *  source has none. */
+  readonly spaceAfter: boolean;
 }
 
-/** The words of a span of a source text, with their spans. A quote's `>`
- *  marks at the start of a line are not words. */
-function sourceWords(
-  source: string,
-  span: Span,
-): { readonly text: string; readonly span: Span }[] {
-  const words: { text: string; span: Span }[] = [];
-  const word = /\S+/g;
-  word.lastIndex = span.start;
+interface Token {
+  readonly text: string;
+  readonly span: Span;
+}
+
+/** The tokens of a span of a text, with their spans: each run of letters
+ *  and digits, and each other character that is not a space. A quote's `>`
+ *  marks at the start of a line are not tokens. */
+function tokens(text: string, span: Span): Token[] {
+  const found: Token[] = [];
+  const token = /[\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}]/gu;
+  token.lastIndex = span.start;
   for (
-    let match = word.exec(source);
+    let match = token.exec(text);
     match !== null && match.index < span.end;
-    match = word.exec(source)
+    match = token.exec(text)
   ) {
     const start = match.index;
     const end = Math.min(start + match[0].length, span.end);
-    const lineStart = source.lastIndexOf("\n", start - 1) + 1;
+    const lineStart = text.lastIndexOf("\n", start - 1) + 1;
     const isMark =
-      /^[\s>]*$/.test(source.slice(lineStart, start)) && /^>+$/.test(match[0]);
+      match[0] === ">" && /^[\s>]*$/.test(text.slice(lineStart, start));
     if (!isMark)
-      words.push({ text: source.slice(start, end), span: { start, end } });
+      found.push({ text: text.slice(start, end), span: { start, end } });
   }
-  return words;
+  return found;
 }
 
-/** The hunks that change the words of `span` in `source` into
- *  `alternative`, in order. Words are compared as quotes are matched:
+/** The hunks that change the tokens of `span` in `source` into
+ *  `alternative`, in order. Tokens are compared as quotes are matched:
  *  curly and straight quotes are the same (`normalQuote`). */
 export function wordHunks(
   source: string,
   span: Span,
   alternative: string,
 ): Hunk[] {
-  const before = sourceWords(source, span);
-  const after = alternative.split(/\s+/).filter((word) => word !== "");
+  const before = tokens(source, span);
+  const after = tokens(alternative, { start: 0, end: alternative.length });
   const same = (beforeIndex: number, afterIndex: number): boolean =>
     normalQuote(before[beforeIndex]?.text ?? "") ===
-    normalQuote(after[afterIndex] ?? "");
-  // longest[i][j]: the length of the longest common run of words of
+    normalQuote(after[afterIndex]?.text ?? "");
+  // longest[i][j]: the length of the longest common run of tokens of
   // before[i..] and after[j..]
   const longest = Array.from({ length: before.length + 1 }, () =>
     new Array<number>(after.length + 1).fill(0),
@@ -70,23 +82,31 @@ export function wordHunks(
     }
   }
   const hunks: Hunk[] = [];
-  // the hunk that is open: the source words that it removes, and the words
-  // that it adds
-  const open: { removed: Span | null; added: string[] } = {
+  // the hunk that is open: the source text that it removes, and the text
+  // of the alternative that it adds
+  const open: { removed: Span | null; added: Span | null } = {
     removed: null,
-    added: [],
+    added: null,
   };
-  // where a hunk with no removed words goes: after the last word kept
+  // where a hunk with no removed tokens goes: after the last token kept
   let place = span.start;
+  const isSpace = (character: string | undefined): boolean =>
+    character !== undefined && /\s/.test(character);
   const close = (): void => {
-    if (open.removed !== null || open.added.length > 0) {
+    if (open.removed !== null || open.added !== null) {
+      const removed = open.removed ?? { start: place, end: place };
+      const added = open.added ?? { start: 0, end: 0 };
       hunks.push({
-        removed: open.removed ?? { start: place, end: place },
-        added: open.added.join(" "),
+        removed,
+        added: alternative.slice(added.start, added.end).replace(/\s+/g, " "),
+        spaceBefore:
+          open.removed !== null || isSpace(alternative[added.start - 1]),
+        spaceAfter:
+          isSpace(alternative[added.end]) && !isSpace(source[removed.end]),
       });
     }
     open.removed = null;
-    open.added = [];
+    open.added = null;
   };
   let beforeIndex = 0;
   let afterIndex = 0;
@@ -113,7 +133,8 @@ export function wordHunks(
       };
       beforeIndex += 1;
     } else {
-      open.added.push(after[afterIndex] ?? "");
+      const token = after[afterIndex]?.span ?? { start: 0, end: 0 };
+      open.added = { start: open.added?.start ?? token.start, end: token.end };
       afterIndex += 1;
     }
   }

@@ -102,10 +102,11 @@ export async function run(): Promise<void> {
       .map((content) =>
         content instanceof vscode.MarkdownString ? content.value : "",
       )
-      .join("\n")
-      // `appendText` writes each space as `&nbsp;`
-      .replaceAll("&nbsp;", " ");
+      .join("\n");
+    // a space, not `&nbsp;`, so that a long line wraps between words
+    assert.doesNotMatch(hoverText, /&nbsp;/);
     assert.match(hoverText, /Plainer\./);
+    assert.match(hoverText, /Original: stopped at noon/);
     assert.match(hoverText, /twelve o'clock sharp/);
 
     const ref = { uri: document.uri.toString(), number: 1 };
