@@ -1,0 +1,10 @@
+/* A palette in a .slidev-layout only, as a theme can set it: the handout's
+   column must take it there. */
+.slidev-layout {
+  --palette-accent: #bd7300;
+  height: 100%;
+  padding: 40px;
+  background: #faf7f0;
+  color: #122040;
+  font-family: Georgia, serif;
+}

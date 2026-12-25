@@ -1,0 +1,61 @@
+{
+  "name": "slidev-addon-handout",
+  "version": "0.1.0",
+  "description": "A handout of a Slidev talk: a PDF with each slide and, under it, text for readers; and a live page to write it.",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "slidev-addon",
+    "slidev"
+  ],
+  "engines": {
+    "node": ">=24",
+    "slidev": ">=53.0.0"
+  },
+  "bin": {
+    "slidev-handout": "./bin/slidev-handout.js"
+  },
+  "files": [
+    "bin",
+    "setup",
+    "src",
+    "views",
+    "!src/*.test.ts"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "validate": "pnpm run \"/^(check:format|typecheck|lint|test)$/\"",
+    "check:format": "prettier --check .",
+    "typecheck": "vue-tsc -p .",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "node --test \"src/*.test.ts\" \"scripts/*.test.ts\" \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@vueuse/core": "^15.0.0",
+    "jiti": "^2.7.0",
+    "markdown-exit": "^2.1.3",
+    "pdf-lib": "^1.17.1"
+  },
+  "peerDependencies": {
+    "@slidev/cli": ">=53.0.0",
+    "playwright-chromium": "^1.60.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@slidev/cli": "^53.1.0",
+    "@slidev/types": "^53.1.0",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.0.0",
+    "playwright-chromium": "1.66.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vue": "^3.5.33",
+    "vue-tsc": "^3.3.14"
+  }
+}

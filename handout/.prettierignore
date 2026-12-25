@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+test/*/dist
+# Slidev decks: Prettier reads a slide's frontmatter as a paragraph.
+test/*/slides.md
+# Task directories are records: their evidence is never changed later.
+tasks/

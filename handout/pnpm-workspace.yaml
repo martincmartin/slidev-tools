@@ -1,0 +1,11 @@
+# This file makes the handout tool a pnpm root, with its own pnpm-lock.yaml
+# and node_modules. Each project in this repository keeps its own versions
+# (../AGENTS.md). Run `pnpm install` here.
+packages: []
+
+# Slidev needs it, for the test deck (test/deck/).
+shamefullyHoist: true
+
+# playwright-chromium's install script downloads the browser, for the tests.
+allowBuilds:
+  playwright-chromium: true

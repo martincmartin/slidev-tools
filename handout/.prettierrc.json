@@ -1,0 +1,3 @@
+{
+  "plugins": ["./scripts/prettier-math.ts"]
+}

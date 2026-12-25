@@ -11,5 +11,7 @@ and its validation in the project's directory.
 
 Before you change or run a project, read its `AGENTS.md`:
 
+- `handout/`: the handout of a talk, a Slidev addon and a command that the
+  talks install from GitHub.
 - `review-editor/`: an LLM's review of a talk's article, and the tools that
   apply the review to `slides.md`.

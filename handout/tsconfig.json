@@ -1,0 +1,31 @@
+{
+  // vue-tsc checks the .ts and the .vue files alike. Vite bundles the client
+  // files, and jiti loads the rest, so there is no build.
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": { "@slidev/client": ["./types/slidev-client.d.ts"] }
+  },
+  "include": [
+    "src/*.ts",
+    "setup/*.ts",
+    "scripts/*.ts",
+    "test/*.ts",
+    "types/*.d.ts",
+    "views/*.vue"
+  ]
+}
