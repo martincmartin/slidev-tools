@@ -1,0 +1,9 @@
+# This file makes the formatter a pnpm root, with its own pnpm-lock.yaml and
+# node_modules. Each project in this repository keeps its own versions
+# (../AGENTS.md). Run `pnpm install` here.
+packages: []
+
+# The tests read decks with Slidev's parser. It runs without its types
+# package, which brings Vite, Vue and more.
+overrides:
+  "@slidev/parser>@slidev/types": "-"

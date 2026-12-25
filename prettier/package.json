@@ -1,0 +1,46 @@
+{
+  "name": "slidev-prettier",
+  "version": "0.1.0",
+  "description": "A Prettier plugin for a Slidev talk: it formats the deck, wraps its speaker notes and handout text, and refuses `*` in math.",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "prettier-plugin",
+    "slidev"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "src",
+    "!src/*.test.ts"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "validate": "pnpm run \"/^(check:format|typecheck|lint|test)$/\"",
+    "check:format": "prettier --check .",
+    "typecheck": "tsc -p .",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "node --test \"src/*.test.ts\""
+  },
+  "dependencies": {
+    "jiti": "^2.7.0",
+    "prettier-plugin-slidev": "^1.0.5"
+  },
+  "peerDependencies": {
+    "prettier": "^3.10.0"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@slidev/parser": "^53.3.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}
