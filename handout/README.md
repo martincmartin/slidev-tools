@@ -60,7 +60,8 @@ lockfile has the commit and its checksum.
 2. Run `pnpm dev`, and open the `handout` URL that it prints.
 3. Run `pnpm handout`.
 
-An empty `<!-- handout -->` section, or none, gives a page with the slide alone.
+An empty `<!-- handout -->` section, or none, gives a page with an empty box under
+the slide.
 
 ## Change the tool with a talk beside it
 

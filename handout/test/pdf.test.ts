@@ -10,7 +10,7 @@ const DECK = fileURLToPath(new URL("deck/", import.meta.url));
 const BAD_DECK = fileURLToPath(new URL("bad-deck/", import.meta.url));
 
 describe("the PDF tool", { concurrency: true }, () => {
-  test("a page for each slide or click, as tall as the slide or with its text", async () => {
+  test("a page for each slide or click, all the same size, with text or not", async () => {
     const handout = await makeHandout({ root: DECK, part: null, print: true });
     assert.deepEqual(
       handout.withoutText.map((slide) => slide.no),
@@ -19,19 +19,17 @@ describe("the PDF tool", { concurrency: true }, () => {
     assert.ok(handout.pdf);
     const pdf = await PDFDocument.load(handout.pdf);
     assert.equal(pdf.getTitle(), "Test deck");
-    const heights = pdf.getPages().map((page) => {
+    // slide 1, with no handout comment; 2, its three clicks on one page; 3, a
+    // page for each click; not 4, which is hidden; 5, whose handout comment is
+    // empty; 6, at clicks 1 and 3
+    assert.equal(handout.pages, 8);
+    assert.equal(pdf.getPageCount(), handout.pages);
+    for (const page of pdf.getPages()) {
       const { width, height } = page.getSize();
       assert.equal(width, 612);
-      // a slide 16:10, or with a column of 60% of its height: a square
-      return Math.abs(height - 612) < 2 ? "text" : "slide";
-    });
-    // slide 1; 2, its three clicks on one page; 3, a page for each click;
-    // not 4, which is hidden; 5; 6, at clicks 1 and 3
-    // prettier-ignore
-    assert.deepEqual(heights, [
-      "slide", "text", "text", "text", "text", "slide", "text", "text",
-    ]);
-    assert.equal(handout.pages, heights.length);
+      // a slide 16:10, with a column of 60% of its height: a square
+      assert.ok(Math.abs(height - 612) < 2, `a page ${String(height)} pt tall`);
+    }
   });
 
   test("a part of the talk, only checked, has no PDF", async () => {

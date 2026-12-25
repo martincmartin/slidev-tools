@@ -79,6 +79,14 @@ layout: section
 
 # Second part
 
+<!-- handout
+
+-->
+
+<!--
+speaker notes
+-->
+
 ---
 handoutPages: [1, 3]
 handoutReplaces: [2]

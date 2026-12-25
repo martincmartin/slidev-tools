@@ -30,7 +30,6 @@ stem commit `0a682cea`. The differences, each for a talk that is not watches:
 
 - `handoutPages` also takes `each` and `last`, and `defaults` can set it. The
   survey talk uses one page for each slide.
-- A slide with no text prints alone. The watches tool prints an empty column.
 - The slide's size comes from the deck. The watches tool refuses a talk that
   sets `aspectRatio`, and the survey talk is 16:10.
 - The column's colours have fallbacks, for a talk with other palette names.
@@ -58,7 +57,21 @@ stem commit `0a682cea`. The differences, each for a talk that is not watches:
   53.1.0: steps, a save, a problem and the chooser. Safari itself was not
   tested.
 
-## Not done yet
+## The box is on every page, 2026-12-25
 
-- Move the watches talk to this tool. Take `handout` out of its own list of
-  URLs (`DEV_PAGES` in its `vite.config.ts`): this tool prints it.
+At first, a slide with no text printed alone, and its page was shorter. The
+user's rule, for all the Bogleheads and STEM talks: the box for the text is
+always there, and always the same size, unless the text does not fit. So the
+tool now does what the watches tool did. The live page also starts at the full
+page's size: before, it drew the slide alone, and then smaller, as it loaded.
+
+## The watches talk moved, 2026-12-25
+
+It uses this tool in place of its own `handout/`, which was last at stem
+`bc30bc3e`. The two tools made the whole handout, with the private photos: 106
+pages each, all of the same size as their match, and at 60 dpi with no pixel
+different, in 38 s (its own) and 47 s (this one, with other work on the
+computer; 40 s without).
+
+What stays in the talk: its check for the private photos, what its slides show
+in the handout's build, and its rules for the text.

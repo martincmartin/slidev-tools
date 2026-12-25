@@ -322,15 +322,16 @@ export interface Column {
   readonly newest: readonly HandoutPart[];
 }
 
+/** A column with nothing in it: its box still shows. */
+export const EMPTY_COLUMN: Column = { captions: [], earlier: [], newest: [] };
+
 /** The column of `slide` at `click`, which `page` shows: on the page, or on
- *  the live page, at a click on the way to it. `null` if the slide has no
- *  handout text: its pages are the slide alone. */
+ *  the live page, at a click on the way to it. */
 export function columnAt(
   slide: Pick<HandoutSlide, "parts" | "captions" | "replaces">,
   click: number,
   page: PageRun,
-): Column | null {
-  if (slide.parts.length === 0 && slide.captions.length === 0) return null;
+): Column {
   const { replaces } = slide;
   const cleared =
     typeof replaces === "boolean"

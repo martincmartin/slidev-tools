@@ -24,8 +24,8 @@ handout comment is the last.
 - **A `> [!credit]` block is a photo's caption.** The page shows it small, in a
   row between the slide and the text, the first caption at the left. Put an
   empty line between two blocks.
-- **An empty comment is the same as none:** the slide's pages are the slide
-  alone. The command lists the slides in the handout that have no text.
+- **An empty comment is the same as none:** the box under the slide is empty.
+  The command lists the slides in the handout that have no text.
 - **A public build of the talk holds the text**, as it holds the speaker notes:
   Slidev keeps a slide's comments in the page's code.
 
@@ -106,9 +106,12 @@ is the handout: this page is for writing it, with no wait.
 
 ## The page
 
-- **The slide is on top, and the text is under it**, as wide as the slide and at
-  least 60% as tall (`COLUMN_SHARE` in `src/page.ts`). A longer text makes its
-  own page taller, so no text is cut. The page is 8.5 in wide: a viewer's 100%
+- **The slide is on top, and the box for its text is under it**, as wide as the
+  slide and 60% as tall (`COLUMN_SHARE` in `src/page.ts`), so it is 37.5% of the
+  page. The box is the same size on every page, also on a slide with no text, in
+  each talk: a page that changes its size from slide to slide is hard to flip
+  through. Only a text that does not fit makes its own page taller, so no text
+  is cut. The page is 8.5 in wide: a viewer's 100%
   then shows a whole page in a laptop's window.
 - **The slide's size is the deck's** (`canvasWidth`, `aspectRatio`), with its
   height rounded up as Slidev rounds it.

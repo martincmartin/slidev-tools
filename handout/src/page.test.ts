@@ -11,6 +11,7 @@ import {
   printedSlidePath,
   slidelessPage,
 } from "./page.ts";
+import { EMPTY_COLUMN } from "./text.ts";
 
 /** Slidev's own canvas, 16:9. */
 const WIDE = { width: 980, height: 552 };
@@ -65,10 +66,15 @@ test("a page holds the printed slide and the column, the newest part last", () =
   );
 });
 
-test("a page with no column is the slide alone", () => {
-  const html = pageHtml(deckHead(INDEX), WIDE, printedSlidePath(1, 0), null);
+test("a page with no text keeps its box, empty", () => {
+  const html = pageHtml(
+    deckHead(INDEX),
+    WIDE,
+    printedSlidePath(1, 0),
+    EMPTY_COLUMN,
+  );
   assert.match(html, /<iframe class="handout-slide"/);
-  assert.doesNotMatch(html, /<div class="handout-column">/);
+  assert.match(html, /<div class="handout-column"><\/div>/);
 });
 
 test("the captions are one row, over the text", () => {

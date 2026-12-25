@@ -17,8 +17,8 @@ export interface Canvas {
 }
 
 /** The column's least height, as a share of the slide's: its padding
- *  included. So most pages with text are the same size. A longer text makes
- *  its own page taller: no text is cut to fit. */
+ *  included. So the pages are the same size, also those of a slide with no
+ *  text. A longer text makes its own page taller: no text is cut to fit. */
 const COLUMN_SHARE = 0.6;
 /** The page's printed width, in inches: US Letter's, so that a viewer's
  *  100% shows the whole page in a laptop's window. */
@@ -110,7 +110,6 @@ html, body { margin: 0; }
   box-sizing: border-box;
   width: ${String(canvas.width)}px;
   height: auto;
-  min-height: ${String(canvas.height)}px;
   padding: 0;
   overflow: hidden;
 }
@@ -167,15 +166,11 @@ export function columnHtml(column: Column): string {
   return `${captions}${partsHtml(column.earlier, "earlier")}${partsHtml(column.newest, "newest")}`;
 }
 
-/** A page's HTML, with `slide` (HTML) on top and `column`, if there is one,
- *  under it. */
-function pageBody(slide: string, column: Column | null): string {
-  const under =
-    column === null
-      ? ""
-      : `\n<div class="handout-column">${columnHtml(column)}</div>`;
+/** A page's HTML, with `slide` (HTML) on top and `column` under it. */
+function pageBody(slide: string, column: Column): string {
   return `<div class="slidev-layout handout-colours handout-page">
-${slide}${under}
+${slide}
+<div class="handout-column">${columnHtml(column)}</div>
 </div>`;
 }
 
@@ -185,7 +180,7 @@ export function pageHtml(
   head: DeckHead,
   canvas: Canvas,
   slidePath: string,
-  column: Column | null,
+  column: Column,
 ): string {
   const slide = `<iframe class="handout-slide" src="${attribute(slidePath)}" scrolling="no"></iframe>`;
   return `<!DOCTYPE html>
@@ -204,7 +199,7 @@ ${pageBody(slide, column)}
 
 /** A page with an empty box for its slide, as HTML: the live page puts the
  *  deck over the box. */
-export function slidelessPage(column: Column | null): string {
+export function slidelessPage(column: Column): string {
   return pageBody('<div class="handout-slide"></div>', column);
 }
 

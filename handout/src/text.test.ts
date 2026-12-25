@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  EMPTY_COLUMN,
   columnAt,
   handoutCommentText,
   handoutSlides,
@@ -24,7 +25,7 @@ function columnOf(
     Partial<Pick<HandoutSlide, "pages">>,
   click: number,
   lastClick = 9,
-): Column | null {
+): Column {
   const { pages = "each" } = slide;
   return columnAt(slide, click, pageOf({ pages }, click, lastClick));
 }
@@ -117,9 +118,9 @@ test("where the parts replace each other, so do the captions", () => {
     captions: [photo],
     replaces: true,
   };
-  assert.deepEqual(columnOf(slide, 1)?.captions, [photo]);
+  assert.deepEqual(columnOf(slide, 1).captions, [photo]);
   // a part with no caption of its own: the earlier photo may be gone
-  assert.deepEqual(columnOf(slide, 2)?.captions, []);
+  assert.deepEqual(columnOf(slide, 2).captions, []);
 });
 
 test("a part is Markdown with the typographer, as the slide's text", () => {
@@ -276,24 +277,20 @@ test("handoutPages: each click has a page, or only the last, which shows them al
   }
   const parts = [0, 2].map((clicks) => ({ clicks, markdown: "- Part" }));
   const last = { parts, captions: [], replaces: false, pages: "last" } as const;
-  assert.deepEqual(columnOf(last, 2, 2)?.newest, parts);
+  assert.deepEqual(columnOf(last, 2, 2).newest, parts);
 });
 
-test("a slide with no handout text has no column", () => {
+test("a slide with no handout text has an empty column", () => {
   const none = {
     parts: [],
     captions: [],
     replaces: false,
     pages: "each",
   } as const;
-  assert.equal(columnOf(none, 0), null);
-  // text that starts at a later click: the column is there, and empty
+  assert.deepEqual(columnOf(none, 0), EMPTY_COLUMN);
+  // so has a click before the slide's first text
   const later = { ...none, parts: [{ clicks: 2, markdown: "- Later" }] };
-  assert.deepEqual(columnOf(later, 0), {
-    captions: [],
-    earlier: [],
-    newest: [],
-  });
+  assert.deepEqual(columnOf(later, 0), EMPTY_COLUMN);
 });
 
 function slide(

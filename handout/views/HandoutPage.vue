@@ -38,9 +38,15 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { pageHeight, pageStyle, slidelessPage } from "../src/page.ts";
+import {
+  columnHeight,
+  pageHeight,
+  pageStyle,
+  slidelessPage,
+} from "../src/page.ts";
 import HandoutChooser from "./HandoutChooser.vue";
 import {
+  EMPTY_COLUMN,
   MERGED_CLASS,
   columnAt,
   mergedPage,
@@ -78,7 +84,12 @@ const canvas = computed(() => ({
   width: slideWidth.value,
   height: slideHeight.value,
 }));
-useStyleTag(computed(() => pageStyle(canvas.value)));
+// An id of its own: VueUse's default ids count from 1 in each copy of VueUse,
+// so with a second copy, in Slidev, one style overwrites the other.
+useStyleTag(
+  computed(() => pageStyle(canvas.value)),
+  { id: "handout-page-style" },
+);
 const { slides } = useNav();
 const inputs = computed(() => slides.value.map(routeInput));
 const handout = computed(() => talkHandout(inputs.value));
@@ -186,12 +197,12 @@ const pageHtml = computed(() =>
   slidelessPage(
     slide.value && place.value && run.value
       ? columnAt(slide.value, place.value.clicks, run.value)
-      : null,
+      : EMPTY_COLUMN,
   ),
 );
-/** The page's height, in its own CSS px: more than the slide's if the slide
- *  has handout text. */
-const pageTall = ref(slideHeight.value);
+/** The page's height, in its own CSS px: at first, that of a page whose text
+ *  fits, so that the page does not change its size as it loads. */
+const pageTall = ref(canvas.value.height + columnHeight(canvas.value));
 let measures = 0;
 watch(
   [pageHtml, shown],
