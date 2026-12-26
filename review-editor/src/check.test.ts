@@ -7,7 +7,7 @@ const SLIDES = [
   "articleTitle: The Stopped Clock",
   "---",
   "",
-  "<!-- narration",
+  "<!-- article",
   "The clock on the wall stopped at noon, and nobody knew why. The clock was",
   "old.",
   "-->",
@@ -71,7 +71,7 @@ test("report counts each kind and names each suggestion to look at", () => {
     ),
   );
   assert.match(text, /^3 items, 2 edits with 2 alternatives, 0 comments\./);
-  assert.match(text, /^1 found once in the narration$/m);
+  assert.match(text, /^1 found once in the article comments$/m);
   assert.match(text, /^#2: not found: "the clock in the hall"$/m);
   assert.match(text, /^#3: `find` is not a string with text$/m);
 });

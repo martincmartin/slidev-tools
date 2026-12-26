@@ -31,3 +31,6 @@ are in [the public-writing task](../2026-11-29-public-writing/PLAN.md).
 2026-11-30: the end of `prompts/format.md` now invites broader feedback on
 strengths and improvements, including structure and advice outside JSON
 replacements. The author's notes constrain this feedback too.
+
+2026-12-08: the CLI and extension now match quotes in `<!-- article … -->`
+comments, following the deck's current convention.

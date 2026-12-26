@@ -46,7 +46,8 @@ The extension's publisher is `local`: it is not on the Marketplace.
 
 ## What you see
 
-For each open suggestion that is once in the narration:
+For each open suggestion with one match in the article comments, the editor
+shows these items.
 
 - **An edit:** the words that its first alternative changes are struck out,
   and the new words follow them, on a green background (`wordHunks` in
@@ -66,9 +67,9 @@ For each open suggestion that is once in the narration:
 with a check, `extension/review.svg`), not a place in the Explorer: an
 author can hide the Explorer's views, or use a different side bar, and then
 does not find it. It lists every suggestion of the review, in the order of
-the reply: open, applied and dismissed, and the ones that are not once in the
-narration. Such a suggestion says "not in the narration" (a title, for
-example) or "found 2 times". Change its text by hand. Its tooltip gives its
+the reply, with each suggestion's status. It reports "No match in the article
+comments" for a quote it cannot find, or "found 2 times" for a duplicate.
+Edit these suggestions by hand. Each tooltip gives its
 reason, an edit's original text, and its alternatives. A click on a suggestion shows its text in the
 editor, selected. Its inline buttons apply (with a choice of alternative),
 dismiss, or open it again.
@@ -87,12 +88,12 @@ Suggestions** removes the review of the file that the Review view shows.
   text that changed (`minimalChange`), so that the text and the cursor
   around it do not move.
 - **Undo** (Cmd+Z) undoes the edit as any other. Then the edit's quote is in
-  the narration again, so the edit is open again (`reopenUndone`). An edit
+  the article comments again, so the edit is open again (`reopenUndone`). An edit
   whose alternative holds its quote ("clock" to "clock tower") stays
   applied: its quote is there after the edit, too.
 - **Edit by hand** at any time. After each change, the extension finds each
-  quote again. A suggestion whose text you changed is "not in the
-  narration".
+  quote again. When a quote is missing, the view shows "No match in the
+  article comments".
 - **The review is kept** in VS Code's workspace state, for each file, with
   the reply's text, so it is there after a restart. It shows when its file
   is open.

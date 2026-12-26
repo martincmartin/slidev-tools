@@ -1,10 +1,10 @@
 # Review editor
 
-An LLM in a web chat (now Gemini, on the Google AI Pro plan) reviews the
-narration of a Slidev talk: the article that `watch/article-text.ts` makes
-from `slides.md`. Then you see each suggestion in `slides.md` in VS Code,
-and apply it, dismiss it, or edit the text by hand. There is no API, so a
-review costs nothing more than the chat's plan.
+An LLM in a web chat (now Gemini, on the Google AI Pro plan) reviews a
+Slidev talk's article. `watch/article-text.ts` makes the article from
+`slides.md`. In VS Code, you can apply or dismiss suggestions in the
+article comments, or edit the text by hand. There is no API, so a review
+costs nothing more than the chat's plan.
 
 ## Install, once
 

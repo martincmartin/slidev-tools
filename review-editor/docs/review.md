@@ -120,11 +120,12 @@ node ~/Develop/slidev/tools/main/review-editor/src/check.ts --article article.md
 It gives a count of each kind of suggestion, then a line for each one that
 cannot be applied as it is:
 
-- **found once in the narration:** it can be applied.
-- **in the article, not in the narration:** for example a title or a
-  subtitle. Make the change by hand.
+- **found once in the article comments** means the tool can apply the edit.
+- **found only in the rendered article** can mean a title or a subtitle.
+  Edit that text by hand.
 - **not found in the article:** the LLM did not copy `find` exactly.
-- **found more than once in the narration:** `find` needs more context.
+- **found more than once in the article comments** means `find` needs more
+  context.
 - **an edit on the same text as an earlier edit:** two edits cannot both
   apply.
 - **not read:** the item is not a suggestion, or the reply is not valid.
@@ -143,8 +144,8 @@ change:
 node ~/Develop/slidev/tools/main/review-editor/src/apply.ts --article article.md --slides slides.md --write reply.txt
 ```
 
-It makes each edit that the check finds once in the narration, with the
-edit's first alternative, and writes `slides.md`. Without `--write`, it
+It applies the first alternative for each edit that the check finds once
+in the article comments, then writes `slides.md`. Without `--write`, it
 prints the new `slides.md` instead. It prints the check's report, then the
 other alternatives of each edit, so that you can use one of them by hand.
 Review the changes in VS Code's Source Control diff, and revert the ones
@@ -157,15 +158,15 @@ comment, or an edit that the check cannot apply, does not change
 space, a blank line for each paragraph break, the line's `>` marks after each
 break, and straight quotes (`sourceText` in `src/apply.ts`).
 
-**A changed paragraph is wrapped again** at 80 columns (`NARRATION_WIDTH`),
-because Prettier does not wrap the text of a comment. A paragraph here is a
+**A changed paragraph is wrapped again** at the width set by `ARTICLE_WIDTH`
+in `src/apply.ts`. A paragraph here is a
 run of prose lines with the same marks at their start (`rewrap`):
 
 - These lines do not change: a blank line, and a line that starts with a
   marker (`[figure …]`, `[nofigure]`, `[!aside]`), a table row, a heading, a
   list item, code, or `<!--` or `-->`, or that ends with a hard break.
 - A `[click]` line can start a run, but no line joins it from above: a
-  `[click]` splits the narration into parts.
+  `[click]` splits the article text into parts.
 - A word that would start a list, a heading or a quote at the start of a
   line (`-`, `1.`, `#`, `>`) stays at the end of the line before.
 - In a wrapped paragraph, two spaces between sentences become one.
@@ -175,10 +176,9 @@ So a review changes only the paragraphs that it edits. With no edit to make,
 
 ## How a quote is found
 
-The check searches only the narration comments of `slides.md`
-(`<!-- narration … -->`, the house's convention in
-`stem/main/watches/docs/article.md`, "Write the narration"). A quote does not
-cross from one comment to the next. The check searches all of the narration,
+The check searches only the `<!-- article … -->` comments of `slides.md`.
+See "The article text" in `stem/main/watches/docs/article.md`. Each quote
+must fit within one comment. The check searches all article comments,
 also when the LLM saw only one part of the article. So a quote that is unique
 in that part, but also occurs in another part, is "found more than once".
 Make that suggestion by hand. On the watches article, a phrase that is unique
@@ -188,19 +188,19 @@ more, but each run's notes said "go sentence by sentence". Notes on single
 words ("big words that are used only once") can give much shorter quotes, and
 so more clashes. If clashes become a problem, a fix that needs no scope is to
 show such a suggestion at each place, for the author to choose. Before it compares, the check
-normalizes the quote and the narration:
+normalizes the quote and the article text:
 
-- Each run of white space is one space. So a quote matches across the hand
-  wraps of the narration.
+- Each run of white space is one space. So a quote matches across line
+  breaks in the article text.
 - A `\` at the end of a line (a Markdown hard break) is white space. The
   article's pull quotes have one at each line.
 - The `>` marks of a quote at the start of a line are white space. So a
   quote in an aside matches with or without its marks.
 - Each curly quote is a straight quote.
 
-The article adds text that is not in the narration: the titles and
-subtitles, the bold labels ("**Aside: …**", "**Caption, step 1:**",
-"**Credit:**"), the `[Figure:` mark (the narration writes `[figure 3:`), and
-a figure's steps and controls. A figure's alt text is in the narration. The
-prompt tells the LLM not to put a label or the `[Figure:` mark in `find`. A
-quote of other added text is "in the article, not in the narration".
+The rendered article adds titles, subtitles, bold labels ("**Aside: …**",
+"**Caption, step 1:**", "**Credit:**"), the `[Figure:` mark, and each
+figure's steps and controls. The article comments hold a figure's alt text.
+The prompt tells the LLM to omit labels and the `[Figure:` mark from `find`.
+The check reports a quote of other added text as "found only in the rendered
+article".

@@ -1,6 +1,6 @@
 // `node src/apply.ts --article article.md --slides slides.md reply.txt`:
 // make each edit of an LLM's review that the check finds once in the
-// narration, with its first alternative, and wrap each changed paragraph
+// article comments, with its first alternative, and wrap each changed paragraph
 // again (docs/review.md, "Apply a reply"). It prints the new `slides.md`,
 // or with `--write` it writes it. Exit status as for the check: 1 if a
 // suggestion cannot be used as it is, 2 after a usage error or if a file
@@ -15,8 +15,8 @@ import { STRAIGHT_QUOTES } from "./match.ts";
 import type { Span } from "./match.ts";
 import type { Edit } from "./suggestions.ts";
 
-/** The column at which the narration is wrapped by hand. */
-export const NARRATION_WIDTH = 80;
+/** The column at which to wrap text in article comments. */
+export const ARTICLE_WIDTH = 80;
 
 /** A change to a text: `text` takes the place of `span`. */
 export interface Change {
@@ -57,9 +57,8 @@ function prefixOf(line: string): string {
   return /^(?:[ \t]*>)*[ \t]*/.exec(line)?.[0] ?? "";
 }
 
-/** A narration's `[click]` or `[click:N]` at the start of a line. It splits
- *  the narration into parts, so no text can come before it on its line
- *  (stem/main/watches/addons/narration/narration.ts, `CLICK`). */
+/** `[click]` or `[click:N]` at the start of a line. It starts a new part of
+ *  the article text (stem/main/watches/addons/article/comment.ts, `CLICK`). */
 const CLICK_START = /^\[click(?::\d+)?\]/i;
 
 /** Whether a line starts with a `[click]`, after its prefix. */
@@ -120,7 +119,7 @@ function wrapWords(
 export function rewrap(
   text: string,
   spans: readonly Span[],
-  width: number = NARRATION_WIDTH,
+  width: number = ARTICLE_WIDTH,
 ): string {
   const lines = text.split("\n");
   const starts: number[] = [];
@@ -251,7 +250,7 @@ export interface Applied {
   readonly edits: readonly Edit[];
 }
 
-/** `slides` with each edit of `reply` that is found once in its narration,
+/** `slides` with each edit of `reply` that is found once in its article comments,
  *  with the edit's first alternative, and each changed paragraph wrapped
  *  again. With no such edit, `slides` is the same, byte for byte. */
 export function applyReply(

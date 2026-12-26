@@ -2,7 +2,7 @@
 // with each (docs/extension.md, "A review"). No VS Code here, so that the
 // tests can run it in Node.
 
-import { narrationSpans, normalQuote, searcher } from "./match.ts";
+import { articleSpans, normalQuote, searcher } from "./match.ts";
 import type { Location } from "./match.ts";
 import { parseReply } from "./suggestions.ts";
 import type { ParseFault, Suggestion } from "./suggestions.ts";
@@ -89,9 +89,9 @@ export class Review {
     return this.suggestions.find((suggestion) => suggestion.number === number);
   }
 
-  /** Where each suggestion's quote is in the narration of `slides`. */
+  /** Where each suggestion's quote is in the article comments of `slides`. */
   places(slides: string): Map<Suggestion, Location> {
-    const find = searcher(slides, narrationSpans(slides));
+    const find = searcher(slides, articleSpans(slides));
     return new Map(
       this.suggestions.map((suggestion) => [suggestion, find(suggestion.find)]),
     );
@@ -112,7 +112,7 @@ export class Review {
     this.#alternatives.delete(suggestion);
   }
 
-  /** Opens again each applied edit whose quote is once in the narration
+  /** Opens again each applied edit whose quote is once in the article comments
    *  again, as after an undo. An edit whose alternative holds its quote
    *  stays applied: its quote is there after the edit, too. Gives whether a
    *  status changed. */

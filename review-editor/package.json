@@ -1,7 +1,7 @@
 {
   "name": "review-editor",
   "displayName": "Review Editor",
-  "description": "Shows an LLM's review of a talk's narration in slides.md: apply, dismiss or edit each suggestion.",
+  "description": "Review a talk's article in slides.md. Apply or dismiss suggestions from an LLM, or edit by hand.",
   "version": "0.1.0",
   "publisher": "local",
   "private": true,

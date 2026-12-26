@@ -6,7 +6,7 @@
 import * as vscode from "vscode";
 import { applyEdit, minimalChange } from "../src/apply.ts";
 import { wordHunks } from "../src/diff.ts";
-import { narrationSpans } from "../src/match.ts";
+import { articleSpans } from "../src/match.ts";
 import type { Location, Span } from "../src/match.ts";
 import { Review } from "../src/review.ts";
 import type { Suggestion } from "../src/suggestions.ts";
@@ -74,7 +74,8 @@ function describe(
   if (place?.kind === "repeated") {
     return `found ${String(place.count)} times: change by hand`;
   }
-  if (place?.kind !== "once") return "not in the narration: change by hand";
+  if (place?.kind !== "once")
+    return "No match in the article comments. Edit by hand.";
   if (suggestion.kind === "comment") return "comment";
   const count = suggestion.alternatives.length;
   return count === 1 ? "edit" : `edit, ${String(count)} alternatives`;
@@ -252,9 +253,9 @@ class ReviewEditor implements vscode.Disposable {
       );
       return;
     }
-    if (narrationSpans(document.getText()).length === 0) {
+    if (articleSpans(document.getText()).length === 0) {
       void vscode.window.showErrorMessage(
-        "Review: this file has no narration (<!-- narration … -->).",
+        "This file has no article comments (<!-- article … -->).",
       );
       return;
     }
@@ -296,7 +297,7 @@ class ReviewEditor implements vscode.Disposable {
         ? ` ${String(review.faults.length)} items not read.`
         : "";
     void vscode.window.showInformationMessage(
-      `Review: ${String(review.suggestions.length)} suggestions, ${String(placed)} found in the narration. The Review view lists them all.${notRead}`,
+      `Review: ${String(review.suggestions.length)} suggestions, ${String(placed)} found in the article comments. The Review view lists them all.${notRead}`,
     );
     await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
   }
@@ -328,7 +329,7 @@ class ReviewEditor implements vscode.Disposable {
     const place = this.places(document, review).get(suggestion);
     if (alternative === undefined || place?.kind !== "once") {
       void vscode.window.showWarningMessage(
-        `Review: #${String(suggestion.number)} is not once in the narration now.`,
+        `Suggestion #${String(suggestion.number)} needs one match in the article comments.`,
       );
       return;
     }

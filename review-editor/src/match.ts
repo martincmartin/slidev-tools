@@ -16,17 +16,15 @@ export type Location =
   | { readonly kind: "missing" }
   | { readonly kind: "repeated"; readonly count: number };
 
-// A slide's narration: the house's convention (stem/main/watches/docs/article.md,
-// "Write the narration"), as `narrationText` in its addons/narration/narration.ts
-// reads it.
-const NARRATION = /<!--\s*narration\s*\n([\s\S]*?)-->/dg;
+// Match `articleCommentText` in stem/main/watches/addons/article/comment.ts.
+const ARTICLE_COMMENT = /<!--\s*article\s*\n([\s\S]*?)-->/dgi;
 
-/** The text of each narration comment in a deck's `slides.md`. */
-export function narrationSpans(slides: string): Span[] {
-  return [...slides.matchAll(NARRATION)].map((match) => {
+/** The text of each article comment in a deck's `slides.md`. */
+export function articleSpans(slides: string): Span[] {
+  return [...slides.matchAll(ARTICLE_COMMENT)].map((match) => {
     const indices = match.indices?.[1];
     if (indices === undefined) {
-      throw new Error("a narration match has no text group");
+      throw new Error("an article comment match has no text group");
     }
     const [start, end] = indices;
     return { start, end };

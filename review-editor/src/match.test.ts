@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { locate, narrationSpans, normalQuote, occurrences } from "./match.ts";
+import { articleSpans, locate, normalQuote, occurrences } from "./match.ts";
 import type { Span } from "./match.ts";
 
 const SLIDES = [
@@ -8,7 +8,7 @@ const SLIDES = [
   "",
   "The clock stopped.",
   "",
-  "<!-- narration",
+  "<!-- article",
   "The clock on the wall stopped at noon, and nobody knew",
   "why. The clock's owner said: “it was the cat.”",
   "",
@@ -20,20 +20,29 @@ const SLIDES = [
   "",
   "<!-- The clock stopped. -->",
   "",
+  "<!-- Article",
+  "The dial was quiet.",
+  "-->",
+  "",
+  "<!-- narration",
+  "Old narration text.",
+  "-->",
+  "",
 ].join("\n");
 
-const spans = narrationSpans(SLIDES);
+const spans = articleSpans(SLIDES);
 
 function text(span: Span): string {
   return SLIDES.slice(span.start, span.end);
 }
 
-test("narrationSpans gives the text of each narration comment", () => {
-  assert.equal(spans.length, 1);
-  const [only] = spans;
-  assert.ok(only);
-  assert.match(text(only), /^The clock on the wall/);
-  assert.match(text(only), /to blame\.\n$/);
+test("articleSpans gives only the text of article comments", () => {
+  assert.equal(spans.length, 2);
+  const [first, second] = spans;
+  assert.ok(first && second);
+  assert.match(text(first), /^The clock on the wall/);
+  assert.match(text(first), /to blame\.\n$/);
+  assert.equal(text(second), "The dial was quiet.\n");
 });
 
 test("a quote matches across a line break, and gives its span in the source", () => {
@@ -65,14 +74,14 @@ test("a hard break at the end of a line matches a space", () => {
   assert.equal(text(location.span), "nobody knew\nwhy.");
 });
 
-test("a quote that is in the narration more than once is repeated", () => {
+test("a quote in the article comments more than once is repeated", () => {
   assert.deepEqual(locate(SLIDES, spans, "The clock"), {
     kind: "repeated",
     count: 2,
   });
 });
 
-test("text outside the narration is not found", () => {
+test("text outside the article comments is not found", () => {
   assert.deepEqual(locate(SLIDES, spans, "The Escapement"), {
     kind: "missing",
   });

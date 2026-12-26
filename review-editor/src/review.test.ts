@@ -4,7 +4,7 @@ import { applyEdit } from "./apply.ts";
 import { Review } from "./review.ts";
 
 const SLIDES = [
-  "<!-- narration",
+  "<!-- article",
   "The clock on the wall stopped at noon, and nobody knew why.",
   "-->",
   "",
@@ -16,7 +16,7 @@ const REPLY = JSON.stringify([
   { find: "on the wall", replace: ["on the wall, old,"] },
 ]);
 
-test("a new review has each suggestion open, and finds each in the narration", () => {
+test("a new review has each suggestion open and finds each in the article comments", () => {
   const review = new Review(REPLY);
   assert.equal(review.suggestions.length, 3);
   assert.ok(

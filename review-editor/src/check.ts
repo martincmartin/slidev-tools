@@ -1,12 +1,12 @@
 // `node src/check.ts --article article.md --slides slides.md reply.txt`:
 // read an LLM's review, and say for each suggestion whether its quote is
-// once in the narration of `slides.md` (docs/review.md, "Check a reply").
+// once in the article comments of `slides.md` (docs/review.md, "Check a reply").
 // Exit status 1 if a suggestion cannot be used as it is, 2 after a usage
 // error or if a file cannot be read.
 
 import { parseArgs } from "node:util";
 import { readText, runTool } from "./files.ts";
-import { locate, narrationSpans, occurrences } from "./match.ts";
+import { articleSpans, locate, occurrences } from "./match.ts";
 import type { Span } from "./match.ts";
 import { parseReply } from "./suggestions.ts";
 import type { ParseFault, Suggestion } from "./suggestions.ts";
@@ -14,12 +14,12 @@ import type { ParseFault, Suggestion } from "./suggestions.ts";
 /** Where a suggestion's quote is. */
 export type Finding =
   | { readonly kind: "once"; readonly span: Span }
-  /** In the article, but not in the narration: a title, for example. */
+  /** Found only in the rendered article, such as a title. */
   | { readonly kind: "outside" }
   /** Not in the article: the LLM did not copy it exactly. */
   | { readonly kind: "missing" }
   | { readonly kind: "repeated"; readonly count: number }
-  /** An edit once in the narration, but on the same text as an earlier
+  /** An edit once in the article comments, on the same text as an earlier
    *  edit. */
   | {
       readonly kind: "overlap";
@@ -37,7 +37,7 @@ export interface CheckResult {
   readonly faults: readonly ParseFault[];
 }
 
-/** Each suggestion of `reply`, and where its quote is in the narration of
+/** Each suggestion of `reply`, and where its quote is in the article comments of
  *  `slides`; `article` is the text that the LLM reviewed. */
 export function checkReply(
   reply: string,
@@ -45,7 +45,7 @@ export function checkReply(
   slides: string,
 ): CheckResult {
   const parsed = parseReply(reply);
-  const spans = narrationSpans(slides);
+  const spans = articleSpans(slides);
   const taken: { span: Span; suggestion: Suggestion }[] = [];
   const checked = parsed.suggestions.map((suggestion): Checked => {
     const location = locate(slides, spans, suggestion.find);
@@ -105,10 +105,10 @@ export function report(result: CheckResult): string {
   const comments = result.checked.length - edits.length;
   const lines = [
     `${String(items)} items, ${String(edits.length)} edits with ${String(alternatives)} alternatives, ${String(comments)} comments.`,
-    `${String(count("once"))} found once in the narration`,
-    `${String(count("outside"))} in the article, not in the narration: change by hand`,
+    `${String(count("once"))} found once in the article comments`,
+    `${String(count("outside"))} found only in the rendered article. Edit by hand.`,
     `${String(count("missing"))} not found in the article`,
-    `${String(count("repeated"))} found more than once in the narration`,
+    `${String(count("repeated"))} found more than once in the article comments`,
     `${String(count("overlap"))} edits on the same text as an earlier edit`,
     `${String(result.faults.length)} not read`,
   ];

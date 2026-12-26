@@ -16,7 +16,7 @@ const SLIDES = [
   "",
   "# The Clock",
   "",
-  "<!-- narration",
+  "<!-- article",
   "The clock on the wall stopped at noon, and nobody knew why. The clock was",
   "old.",
   "-->",

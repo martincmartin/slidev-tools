@@ -25,11 +25,11 @@ test("minimalChange gives the part between the common start and end", () => {
 });
 
 test("applyEdit makes one edit and wraps its paragraph again", () => {
-  const text = "<!-- narration\nOne two three.\n-->\n";
+  const text = "<!-- article\nOne two three.\n-->\n";
   const start = text.indexOf("two");
   assert.equal(
     applyEdit(text, { start, end: start + 3 }, "two and a half"),
-    "<!-- narration\nOne two and a half three.\n-->\n",
+    "<!-- article\nOne two and a half three.\n-->\n",
   );
 });
 
@@ -116,7 +116,7 @@ const SLIDES = [
   "title: Clock",
   "---",
   "",
-  "<!-- narration",
+  "<!-- article",
   "The clock on the wall stopped at noon, and nobody knew why. The clock was",
   "old.",
   "[click]",
