@@ -84,9 +84,12 @@ function field(object: unknown, key: string): unknown {
 }
 
 /** The nav of the deck in `view`: its `$slidev.nav`, which Slidev puts on
- *  `window.__slidev__` on the dev server only. */
+ *  `window.__slidev__` on the dev server only. Nothing while the deck loads:
+ *  until its router has read the address, `hasPrimarySlide` is false, and its
+ *  slide is slide 1, whatever the address says. */
 function navOf(view: Window | null): unknown {
-  return field(field(view, "__slidev__"), "nav");
+  const nav = field(field(view, "__slidev__"), "nav");
+  return field(nav, "hasPrimarySlide") === true ? nav : undefined;
 }
 
 /** Where the deck in `view` is, or `null` while it loads. */

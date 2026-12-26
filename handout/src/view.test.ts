@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  deckPlace,
   matchingRows,
+  moveDeck,
   opensChooser,
   routeInput,
   stepOf,
@@ -44,6 +46,33 @@ test("one slide's error leaves the other slides", () => {
     errors.map((error) => error.no),
     [2],
   );
+});
+
+test("a deck whose router has not read its address yet has no place, and does not move", async () => {
+  const moves: number[] = [];
+  const deckAt = (hasPrimarySlide: boolean, no: number): Window =>
+    ({
+      __slidev__: {
+        nav: {
+          hasPrimarySlide,
+          currentSlideNo: no,
+          clicks: 0,
+          clicksTotal: 2,
+          go: (to: number) => moves.push(to),
+        },
+      },
+    }) as unknown as Window;
+  // Slidev says slide 1 until then.
+  assert.equal(deckPlace(deckAt(false, 1)), null);
+  await moveDeck(deckAt(false, 1), "go", 5);
+  assert.deepEqual(moves, []);
+  assert.deepEqual(deckPlace(deckAt(true, 11)), {
+    no: 11,
+    clicks: 0,
+    clicksTotal: 2,
+  });
+  await moveDeck(deckAt(true, 11), "go", 5);
+  assert.deepEqual(moves, [5]);
 });
 
 test("the keys step the deck as the deck's own do", () => {
