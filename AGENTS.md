@@ -11,6 +11,8 @@ and its validation in the project's directory.
 
 Before you change or run a project, read its `AGENTS.md`:
 
+- `cspell/`: the spelling rules of the talks, a cspell config that they install
+  from GitHub.
 - `handout/`: the handout of a talk, a Slidev addon and a command that the
   talks install from GitHub.
 - `prettier/`: the Prettier plugin of the talks, which they install from GitHub:

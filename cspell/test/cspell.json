@@ -1,0 +1,14 @@
+{
+  // A talk that uses every pattern, for src/spelling.test.ts.
+  "version": "0.2",
+  "import": ["../cspell.json"],
+  "ignoreRegExpList": [
+    "deck-comments",
+    "deck-styles",
+    "deck-scripts",
+    "deck-code-blocks",
+    "deck-inline-code",
+    "deck-tags",
+    "deck-expressions"
+  ]
+}

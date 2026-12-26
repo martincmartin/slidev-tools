@@ -1,0 +1,39 @@
+{
+  "name": "slidev-cspell",
+  "version": "0.1.0",
+  "description": "The spelling rules of a Slidev talk, for cspell: US English, and patterns for the parts of a deck that do not show.",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "cspell",
+    "slidev"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "cspell.json"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "validate": "pnpm run \"/^(check:format|typecheck|lint|test)$/\"",
+    "check:format": "prettier --check .",
+    "typecheck": "tsc -p .",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "node --test \"src/*.test.ts\""
+  },
+  "peerDependencies": {
+    "cspell": "^10.7.0"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "cspell": "^10.7.0",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}

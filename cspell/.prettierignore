@@ -1,0 +1,3 @@
+pnpm-lock.yaml
+# Task directories are records: their evidence is never changed later.
+tasks/

@@ -1,0 +1,4 @@
+# This file makes the spelling rules a pnpm root, with its own pnpm-lock.yaml and
+# node_modules. Each project in this repository keeps its own versions
+# (../AGENTS.md). Run `pnpm install` here.
+packages: []
