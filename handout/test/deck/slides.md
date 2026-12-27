@@ -24,6 +24,8 @@ Before the clicks.
 
 [click]
 
+[visual: A second bullet.]
+
 - At the first click.
 
 [click]

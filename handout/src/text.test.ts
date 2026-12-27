@@ -70,8 +70,40 @@ test("a [!credit] block is a caption, not text, at its click", () => {
         { clicks: 0, markdown: "Right." },
         { clicks: 1, markdown: "Alone." },
       ],
+      visuals: [],
     },
   );
+});
+
+test("a [visual: …] marker is a description, not text, at its click", () => {
+  assert.deepEqual(
+    parseHandoutText(
+      "[visual: A wheel,\nspinning.]\n\n- First\n\n[click:2]\n\n[Visual: It stops.]\n\n[Visual arts](https://example.org), a link.",
+    ),
+    {
+      parts: [
+        { clicks: 0, markdown: "- First" },
+        { clicks: 2, markdown: "[Visual arts](https://example.org), a link." },
+      ],
+      captions: [],
+      visuals: [
+        { clicks: 0, markdown: "A wheel, spinning." },
+        { clicks: 2, markdown: "It stops." },
+      ],
+    },
+  );
+});
+
+test("a description written wrong is an error, not prose", () => {
+  for (const [text, message] of [
+    ["[visual] A wheel.", /not a description: \[visual\]/],
+    ["[visual A wheel.]", /not a description: \[visual A wheel\.\]/],
+    ["[visual: A [big] wheel.]", /not a description: \[visual: A \[big\]/],
+    ["[visual: A wheel.", /not a description: \[visual: A wheel\./],
+    ["[visual: ]", /a \[visual: …\] with no words/],
+  ] as const) {
+    assert.throws(() => parseHandoutText(text), { message });
+  }
 });
 
 test("a caption written wrong is an error, not prose", () => {
@@ -411,10 +443,12 @@ function problemsOf(
   );
 }
 
-test("text or a caption after the last click is a problem: no page shows it", () => {
-  const text = "- First\n[click:2]\n- Third\n\n> [!credit]\n> Photo.";
+test("text, a caption or a description after the last click is a problem: it has no page", () => {
+  const text =
+    "- First\n[click:2]\n- Third\n\n> [!credit]\n> Photo.\n\n[visual: A wheel.]";
   assert.deepEqual(problemsOf({ handoutText: text }, 2), []);
   assert.deepEqual(problemsOf({ handoutText: text }, 1), [
+    "its handout text has a part at click 2, after its last click, 1",
     "its handout text has a part at click 2, after its last click, 1",
     "its handout text has a part at click 2, after its last click, 1",
   ]);

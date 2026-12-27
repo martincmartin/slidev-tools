@@ -17,7 +17,7 @@ const setup: AppSetup = async ({ app, router }) => {
     canvas: { width: slideWidth.value, height: slideHeight.value },
     title: configs.title,
     slides: nav.slides.value.map(routeInput),
-    go: (no) => nav.go(no, 0),
+    go: (no, clicks = 0) => nav.go(no, clicks),
     lastClick: () => nav.clicksTotal.value,
   };
 };

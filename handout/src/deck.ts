@@ -16,8 +16,8 @@ export interface HandoutDeck {
   readonly canvas: Canvas;
   readonly title: string;
   readonly slides: readonly HandoutSlideInput[];
-  /** Goes to a slide, at its click 0. */
-  readonly go: (no: number) => Promise<void>;
+  /** Goes to a slide, at `clicks`, or else at its click 0. */
+  readonly go: (no: number, clicks?: number) => Promise<void>;
   /** The last click of the slide that shows. Slidev counts a slide's clicks
    *  as it draws the slide: before that, it is 0. */
   readonly lastClick: () => number;

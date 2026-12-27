@@ -24,6 +24,12 @@ handout comment is the last.
 - **A `> [!credit]` block is a photo's caption.** The page shows it small, in a
   row between the slide and the text, the first caption at the left. Put an
   empty line between two blocks.
+- **A `[visual: …]` marker describes what the slide shows from its click on**,
+  such as `[visual: The wheel spins freely.]`, for a reader who cannot see the
+  slide: a talk's own text export can use it (`visuals` in `src/text.ts`). The
+  page does not show it, because it has the slide. The words have no `[` or `]`.
+  A bracket that starts with `visual` but is not a marker or a link, such as
+  `[visual]`, is an error.
 - **An empty comment is the same as none:** the box under the slide is empty.
   The command lists the slides in the handout that have no text.
 - **A public build of the talk holds the text**, as it holds the speaker notes:
@@ -75,11 +81,11 @@ slidev-handout --check          # finds each problem, and writes nothing
 Part N is from part N's section slide (`layout: section`) to the slide before
 the next section. Part 1 starts at the first slide, so the cover is in it.
 
-The command fails, with a line for each problem, if text or a caption comes
-after a slide's last click, if `handoutPages` or `handoutReplaces` do not fit
-the slide's clicks, if a component throws an error, or if the deck asks another
-host for something. A text that does not parse stops it at the first such slide.
-The live page lists them all.
+The command fails, with a line for each problem, if text, a caption or a
+description comes after a slide's last click, if `handoutPages` or
+`handoutReplaces` do not fit the slide's clicks, if a component throws an error,
+or if the deck asks another host for something. A text that does not parse stops
+it at the first such slide. The live page lists them all.
 
 **If the handout must show something in another way**, such as a still for a
 film, the talk can test `import.meta.env.VITE_HANDOUT_BUILD === "1"`
@@ -124,12 +130,13 @@ is the handout: this page is for writing it, with no wait.
 
 `src/pdf.ts`:
 
-1. **It builds the deck** into a temporary directory, with
+1. **It builds the deck** (`src/build.ts`) into a temporary directory, with
    `VITE_HANDOUT_BUILD=1` and the talk's own Slidev. In this build,
    `setup/preparser.ts` puts each slide's text in its frontmatter, and
    `setup/main.ts` puts a description of the talk on the window
    (`src/deck.ts`). So the tool reads the talk as Slidev does, imported slides
-   and `defaults` included, and does not parse `slides.md`.
+   and `defaults` included, and does not parse `slides.md`. A talk's own
+   script can make the same build with `buildDeck`, and step it with `window.__handout__.go(slide, click)`.
 2. **It goes to each slide** and reads its last click. It waits until the
    slide's content is in the page: before that, Slidev counts no clicks, and the
    handout would lose pages with no error.

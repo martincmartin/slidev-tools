@@ -4,13 +4,14 @@
 // the slide nor in the presenter view. `[click]` (or `[click:N]`, N clicks)
 // splits it into parts, as in the notes: each part is said from its click on.
 // A part is Markdown. A `> [!credit]` block in it is a photo's caption: the
-// page shows it small, under the slide.
+// page shows it small, under the slide. A `[visual: …]` marker in it describes
+// what the slide shows, for a talk's text export: the page does not show it.
 //
 // Which slides and clicks get a page, and what the column under a page's
 // slide shows, are here too. No Slidev, no DOM and no browser: the PDF tool
 // (pdf.ts), the live page (../views/HandoutPage.vue) and the tests use it.
 
-import { MARKDOWN, clickParts, splitCredits } from "./comment.ts";
+import { MARKDOWN, clickParts, splitCredits, splitVisuals } from "./comment.ts";
 
 /** The frontmatter key that holds a slide's handout text, for the client,
  *  which has no comments (../setup/preparser.ts). */
@@ -30,9 +31,11 @@ export const PAGES_KEY = "handoutPages";
  *  it. */
 export const MERGED_CLASS = "handout-merged";
 
-/** A part of a slide's handout text, or a photo's caption in it. */
+/** A part of a slide's handout text, or a photo's caption or a description
+ *  in it. */
 export interface HandoutPart {
-  /** The click from which the part is said, or the caption shows. */
+  /** The click from which the part is said, the caption shows, or the slide
+   *  is as described. */
   readonly clicks: number;
   readonly markdown: string;
 }
@@ -41,6 +44,9 @@ const HANDOUT_COMMENT = /<!--\s*handout\s*\n([\s\S]*?)-->/i;
 /** A bracket that starts with `click` but is not a marker, such as
  *  `[click 2]`: as prose, it would lose its click with no error. */
 const NOT_A_MARKER = /\[\s*click\b[^\]\n]*\]?/i;
+/** A bracket that starts with `visual` but is not a marker, such as
+ *  `[visual]`: the page would print it. A link can start so. */
+const NOT_A_VISUAL = /\[\s*visual\b(?![^\]]*\]\()[^\]\n]*\]?/i;
 /** A block's marker that is left after the captions are taken out: one
  *  written wrong, such as `[!credits]`, or a second one in one block. */
 const NOT_A_CAPTION = /\[![^\]\n]*\]?/;
@@ -64,14 +70,18 @@ export interface HandoutText {
   /** Its photos' captions (`> [!credit]` blocks), in order of their
    *  clicks, and at one click from left to right. */
   readonly captions: readonly HandoutPart[];
+  /** What the slide shows, for a reader who cannot see it (`[visual: …]`
+   *  markers), in order of their clicks. No page shows them. */
+  readonly visuals: readonly HandoutPart[];
 }
 
-/** The parts and the captions of a slide's handout text. A part with no
- *  text is left out. Throws on a marker written wrong, and on a caption
- *  with no text. */
+/** The parts, the captions and the descriptions of a slide's handout text. A
+ *  part with no text is left out. Throws on a marker written wrong, and on a
+ *  caption or a description with no text. */
 export function parseHandoutText(text: string): HandoutText {
   const parts: HandoutPart[] = [];
   const captions: HandoutPart[] = [];
+  const visuals: HandoutPart[] = [];
   for (const { clicks, text: part } of clickParts(text)) {
     const wrong = NOT_A_MARKER.exec(part);
     if (wrong) {
@@ -79,7 +89,20 @@ export function parseHandoutText(text: string): HandoutText {
         `handout text: not a marker: ${wrong[0]}; the markers are [click] and [click:N]`,
       );
     }
-    const { text: prose, credits } = splitCredits(part);
+    const described = splitVisuals(part);
+    const notVisual = NOT_A_VISUAL.exec(described.text);
+    if (notVisual) {
+      throw new Error(
+        `handout text: not a description: ${notVisual[0]}; a description is [visual: its words], with no [ or ] in its words`,
+      );
+    }
+    if (described.visuals.includes("")) {
+      throw new Error("handout text: a [visual: …] with no words");
+    }
+    visuals.push(
+      ...described.visuals.map((markdown) => ({ clicks, markdown })),
+    );
+    const { text: prose, credits } = splitCredits(described.text);
     for (const markdown of [prose, ...credits]) {
       const block = NOT_A_CAPTION.exec(markdown);
       if (block) {
@@ -95,7 +118,7 @@ export function parseHandoutText(text: string): HandoutText {
     if (markdown !== "") parts.push({ clicks, markdown });
     captions.push(...credits.map((credit) => ({ clicks, markdown: credit })));
   }
-  return { parts, captions };
+  return { parts, captions, visuals };
 }
 
 /** Which clicks of a slide get a page of the handout: each of them, only
@@ -116,7 +139,7 @@ export interface HandoutSlideInput {
   readonly note: string;
 }
 
-/** A slide of the handout, its parts and its captions. */
+/** A slide of the handout, its parts, its captions and its descriptions. */
 export interface HandoutSlide extends HandoutText {
   readonly no: number;
   readonly title: string;
@@ -207,7 +230,7 @@ function isClicks(value: unknown): value is readonly number[] {
   });
 }
 
-/** `slide` with the parts and the captions of its handout text. */
+/** `slide` with what its handout text holds. */
 function handoutSlide(slide: HandoutSlideInput): HandoutSlide {
   const text = slide.frontmatter[TEXT_KEY];
   const pages = pagesOf(slide);
@@ -278,7 +301,8 @@ export function mergedPage(page: PageRun): boolean {
 }
 
 /** What is wrong with the handout of `slide`, whose last click is
- *  `lastClick`: text after its last click, which no page shows; pages that
+ *  `lastClick`: text or a description after its last click, which has no
+ *  page; pages that
  *  do not end there; or a click that clears the column inside a page, which
  *  would lose the text of the page's earlier clicks. Slidev counts a slide's
  *  clicks only as it draws the slide, so these are checked apart from the
@@ -287,7 +311,7 @@ export function slideProblems(
   slide: HandoutSlide,
   lastClick: number,
 ): string[] {
-  const problems = [...slide.parts, ...slide.captions]
+  const problems = [...slide.parts, ...slide.captions, ...slide.visuals]
     .filter((part) => part.clicks > lastClick)
     .map(
       (part) =>

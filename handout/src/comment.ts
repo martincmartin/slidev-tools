@@ -1,6 +1,6 @@
 // How the handout text is split: at its `[click]` markers, as Slidev splits
-// the speaker notes, and into its text and its `> [!credit]` blocks. Its
-// Markdown is here too. No Slidev, no DOM: the preparser, the page and the
+// the speaker notes, and into its text, its `[visual: …]` descriptions and its
+// `> [!credit]` blocks. Its Markdown is here too. No Slidev, no DOM: the preparser, the page and the
 // tests use it.
 
 import MarkdownExit from "markdown-exit";
@@ -11,6 +11,9 @@ export const MARKDOWN = MarkdownExit({ html: true, typographer: true });
 
 const CLICK = /\[click(?::(\d+))?\]/gi;
 const CREDIT = /^>\s*\[!credit\]\s*$/i;
+/** Not a link whose words start so. A `[` inside is not taken: the marker
+ *  would end at the first `]`, and the page would print the rest. */
+const VISUAL = /\[visual:([^[\]]*)\](?!\()/gi;
 
 /** A piece of a comment that is said from one click on. */
 export interface ClickPart {
@@ -32,6 +35,18 @@ export function clickParts(text: string): ClickPart[] {
   }
   parts.push({ clicks, text: text.slice(start) });
   return parts;
+}
+
+/** `text` without its `[visual: …]` markers, and the description in each, on
+ *  one line, in order. */
+export function splitVisuals(text: string): {
+  readonly text: string;
+  readonly visuals: readonly string[];
+} {
+  const visuals = [...text.matchAll(VISUAL)].map((match) =>
+    (match[1] ?? "").replace(/\s+/g, " ").trim(),
+  );
+  return { text: text.replace(VISUAL, ""), visuals };
 }
 
 /** The lines of the quote block whose first line is `lines[index]`, after

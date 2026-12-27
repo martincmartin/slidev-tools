@@ -5,11 +5,9 @@
 // pdf-lib, as Slidev's export does, with one copy of each shared stream
 // (dedupe.ts).
 
-import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import type { Frame, Page } from "playwright-chromium";
 import {
@@ -20,7 +18,7 @@ import {
   slideSettled,
   withBrowser,
 } from "./browser.ts";
-import { BUILD_VARIABLE } from "./deck.ts";
+import { buildDeck } from "./build.ts";
 import type { HandoutDeck } from "./deck.ts";
 import { dedupeStreams } from "./dedupe.ts";
 import {
@@ -54,27 +52,6 @@ const PRINTERS = 6;
 const DEVICE_SCALE = 2;
 /** The tab, before the deck gives its own size. */
 const FIRST_VIEWPORT = { width: 980, height: 980 };
-
-/** Builds the deck of the talk in `root` into `out`, for the handout, with
- *  the talk's own Slidev. Its output goes to stderr. */
-function buildDeck(root: string, out: string): void {
-  const require = createRequire(join(root, "package.json"));
-  const slidev = join(
-    dirname(require.resolve("@slidev/cli/package.json")),
-    "bin",
-    "slidev.mjs",
-  );
-  execFileSync(
-    process.execPath,
-    // the tool opens a slide at /N, from the root of a site
-    [slidev, "build", `--out=${out}`, "--base=/", "--router-mode=history"],
-    {
-      cwd: root,
-      env: { ...process.env, [BUILD_VARIABLE]: "1" },
-      stdio: ["ignore", 2, 2],
-    },
-  );
-}
 
 /** A deck in a tab, without its functions, which a tab cannot give. */
 type DeckFacts = Pick<HandoutDeck, "canvas" | "title" | "slides">;
