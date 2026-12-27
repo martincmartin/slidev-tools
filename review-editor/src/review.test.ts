@@ -17,7 +17,7 @@ const REPLY = JSON.stringify([
 ]);
 
 test("a new review has each suggestion open and finds each in the article comments", () => {
-  const review = new Review(REPLY);
+  const review = new Review(REPLY, "article");
   assert.equal(review.suggestions.length, 3);
   assert.ok(
     review.suggestions.every(
@@ -32,7 +32,7 @@ test("a new review has each suggestion open and finds each in the article commen
 });
 
 test("an applied edit opens again when its quote comes back, as after an undo", () => {
-  const review = new Review(REPLY);
+  const review = new Review(REPLY, "article");
   const edit = review.byNumber(1);
   assert.ok(edit?.kind === "edit");
   const place = review.places(SLIDES).get(edit);
@@ -46,7 +46,7 @@ test("an applied edit opens again when its quote comes back, as after an undo", 
 });
 
 test("an applied edit whose alternative holds its quote stays applied", () => {
-  const review = new Review(REPLY);
+  const review = new Review(REPLY, "article");
   const edit = review.byNumber(3);
   assert.ok(edit);
   review.markApplied(edit, 0);
@@ -56,7 +56,7 @@ test("an applied edit whose alternative holds its quote stays applied", () => {
 });
 
 test("a stored review restores its statuses, and refuses data that does not fit", () => {
-  const review = new Review(REPLY);
+  const review = new Review(REPLY, "article");
   const [first, second] = review.suggestions;
   assert.ok(first && second);
   review.markApplied(first, 1);
@@ -77,4 +77,29 @@ test("a stored review restores its statuses, and refuses data that does not fit"
     null,
   );
   assert.equal(Review.restore("not a review"), null);
+});
+
+test("a review looks for its quotes only in the text that it is of", () => {
+  const slides = `${SLIDES}<!-- handout\nIt stopped at noon.\n-->\n`;
+  for (const [text, start] of [
+    ["article", slides.indexOf("stopped at noon")],
+    ["handout", slides.lastIndexOf("stopped at noon")],
+  ] as const) {
+    const review = new Review(REPLY, text);
+    const [edit] = review.suggestions;
+    assert.ok(edit);
+    const place = review.places(slides).get(edit);
+    assert.ok(place?.kind === "once");
+    assert.equal(place.span.start, start);
+    assert.equal(Review.restore(review.stored())?.text, text);
+  }
+});
+
+test("a stored review with no text is of the article", () => {
+  const { reply, statuses, alternatives } = new Review(
+    REPLY,
+    "handout",
+  ).stored();
+  const restored = Review.restore({ reply, statuses, alternatives });
+  assert.equal(restored?.text, "article");
 });

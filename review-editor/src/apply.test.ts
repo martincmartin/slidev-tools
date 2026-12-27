@@ -142,7 +142,7 @@ test("applyReply with no edit to make gives the slides byte for byte", () => {
       { find: "nobody knew why", reason: "Say why." },
       { find: "the clock in the hall", replace: ["the hall clock"] },
     ]),
-    ARTICLE,
+    { text: "article", markdown: ARTICLE },
     SLIDES,
   );
   assert.equal(applied.slides, SLIDES);
@@ -161,7 +161,7 @@ test("applyReply makes each edit found once, with its first alternative", () => 
       },
       { find: "The cat was not to blame.", replace: ["The cat was innocent."] },
     ]),
-    ARTICLE,
+    { text: "article", markdown: ARTICLE },
     SLIDES,
   );
   assert.equal(
@@ -174,5 +174,28 @@ test("applyReply makes each edit found once, with its first alternative", () => 
   assert.deepEqual(
     applied.edits.map((edit) => edit.number),
     [1, 2],
+  );
+});
+
+test("a review of the handout changes the handout, not the article's same words", () => {
+  const slides = [
+    "<!-- article",
+    "The clock stopped.",
+    "-->",
+    "<!-- handout",
+    "[visual: A clock on a wall.]",
+    "",
+    "[click] The clock stopped.",
+    "-->",
+    "",
+  ].join("\n");
+  const applied = applyReply(
+    reply([{ find: "The clock stopped.", replace: ["It stopped."] }]),
+    { text: "handout", markdown: "The clock stopped." },
+    slides,
+  );
+  assert.equal(
+    applied.slides,
+    slides.replace("[click] The clock stopped.", "[click] It stopped."),
   );
 });

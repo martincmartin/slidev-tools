@@ -16,15 +16,26 @@ export type Location =
   | { readonly kind: "missing" }
   | { readonly kind: "repeated"; readonly count: number };
 
-// Match `articleCommentText` in stem/main/watches/addons/article/comment.ts.
-const ARTICLE_COMMENT = /<!--\s*article\s*\n([\s\S]*?)-->/dgi;
+/** A text for readers that a deck's `slides.md` holds, in comments that start
+ *  with its name. */
+export type ReaderText = "article" | "handout";
 
-/** The text of each article comment in a deck's `slides.md`. */
-export function articleSpans(slides: string): Span[] {
-  return [...slides.matchAll(ARTICLE_COMMENT)].map((match) => {
+export const READER_TEXTS: readonly ReaderText[] = ["article", "handout"];
+
+/** The comments of each text. Match `articleCommentText` in
+ *  stem/main/watches/addons/article/comment.ts, and `HANDOUT_COMMENT` in
+ *  ../../handout/src/text.ts. */
+const COMMENTS: Readonly<Record<ReaderText, RegExp>> = {
+  article: /<!--\s*article\s*\n([\s\S]*?)-->/dgi,
+  handout: /<!--\s*handout\s*\n([\s\S]*?)-->/dgi,
+};
+
+/** The text of each comment of `text` in a deck's `slides.md`. */
+export function commentSpans(slides: string, text: ReaderText): Span[] {
+  return [...slides.matchAll(COMMENTS[text])].map((match) => {
     const indices = match.indices?.[1];
     if (indices === undefined) {
-      throw new Error("an article comment match has no text group");
+      throw new Error(`a match of the ${text} comments has no text group`);
     }
     const [start, end] = indices;
     return { start, end };
@@ -139,4 +150,24 @@ export function occurrences(text: string, quote: string): number {
     case "repeated":
       return location.count;
   }
+}
+
+/** The text that a review with these quotes is of: the one whose comments in
+ *  `slides` have the most of them. The two texts can share sentences, so one
+ *  quote does not tell. `null` if they have the same number, unless `slides`
+ *  has only one of the texts. */
+export function reviewedText(
+  slides: string,
+  quotes: readonly string[],
+): ReaderText | null {
+  const counted = READER_TEXTS.flatMap((text) => {
+    const spans = commentSpans(slides, text);
+    if (spans.length === 0) return [];
+    const find = searcher(slides, spans);
+    const count = quotes.filter((quote) => find(quote).kind !== "missing");
+    return [{ text, count: count.length }];
+  });
+  const [first, second] = counted.sort((one, two) => two.count - one.count);
+  if (first === undefined) return null;
+  return first.count === second?.count ? null : first.text;
 }

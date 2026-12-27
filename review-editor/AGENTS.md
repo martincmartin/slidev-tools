@@ -1,6 +1,6 @@
 # Review editor
 
-An LLM in a web chat reviews the article of a talk. These tools make the
+An LLM in a web chat reviews the article or the handout of a talk. These tools make the
 message for the chat, read and check the reply against `slides.md`, and
 apply its edits to `slides.md`: from the command line, or in a VS Code
 extension, one suggestion at a time. The
@@ -13,7 +13,7 @@ Before you…
 - write or change review guidance or suggested article text: the
   `public-writing` skill and `docs/review.md`, "Writing guidance".
 - change the steps of a review, a command, or a script's arguments:
-  `README.md`, "Review an article".
+  `README.md`, "Review an article or a handout".
 - ask an LLM for a review, check or apply a reply, or change the prompts
   (`prompts/`), the format, how a quote is found, or how a reply is applied
   (`src/`): `docs/review.md`.

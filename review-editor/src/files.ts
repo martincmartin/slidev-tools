@@ -3,8 +3,9 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-/** A file that a tool cannot read. A tool prints its message, with no stack
- *  trace: the user gave a wrong path, and the code is not at fault. */
+/** An input that a tool cannot use, such as a file that it cannot read. A tool
+ *  prints its message, with no stack trace: the user gave a wrong path or
+ *  name, and the code is not at fault. */
 export class InputError extends Error {
   override readonly name = "InputError";
 }

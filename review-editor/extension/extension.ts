@@ -6,9 +6,10 @@
 import * as vscode from "vscode";
 import { applyEdit, minimalChange } from "../src/apply.ts";
 import { wordHunks } from "../src/diff.ts";
-import { articleSpans } from "../src/match.ts";
+import { commentSpans, READER_TEXTS, reviewedText } from "../src/match.ts";
 import type { Location, Span } from "../src/match.ts";
 import { Review } from "../src/review.ts";
+import { parseReply } from "../src/suggestions.ts";
 import type { Suggestion } from "../src/suggestions.ts";
 
 /** The workspace state's key for the reviews: an object from each
@@ -75,7 +76,7 @@ function describe(
     return `found ${String(place.count)} times: change by hand`;
   }
   if (place?.kind !== "once")
-    return "No match in the article comments. Edit by hand.";
+    return `No match in the ${review.text} comments. Edit by hand.`;
   if (suggestion.kind === "comment") return "comment";
   const count = suggestion.alternatives.length;
   return count === 1 ? "edit" : `edit, ${String(count)} alternatives`;
@@ -253,22 +254,33 @@ class ReviewEditor implements vscode.Disposable {
       );
       return;
     }
-    if (articleSpans(document.getText()).length === 0) {
+    const slides = document.getText();
+    if (READER_TEXTS.every((name) => commentSpans(slides, name).length === 0)) {
       void vscode.window.showErrorMessage(
-        "This file has no article comments (<!-- article … -->).",
+        "This file has no article or handout comments (<!-- article … -->, <!-- handout … -->).",
       );
       return;
     }
-    const review = new Review(
-      typeof reply === "string" ? reply : await vscode.env.clipboard.readText(),
-    );
-    if (review.suggestions.length === 0) {
-      const why = review.faults[0]?.message ?? "the clipboard is empty";
+    const content =
+      typeof reply === "string" ? reply : await vscode.env.clipboard.readText();
+    const { suggestions, faults } = parseReply(content);
+    if (suggestions.length === 0) {
+      const why = faults[0]?.message ?? "the clipboard is empty";
       void vscode.window.showErrorMessage(
         `Review: no suggestions in the clipboard: ${why}.`,
       );
       return;
     }
+    const quotes = suggestions.map((suggestion) => suggestion.find);
+    const name =
+      reviewedText(slides, quotes) ??
+      (await vscode.window.showQuickPick(READER_TEXTS, {
+        placeHolder:
+          "The article and the handout match the same number of quotes. Which one is this review of?",
+      }));
+    const text = READER_TEXTS.find((known) => known === name);
+    if (text === undefined) return;
+    const review = new Review(content, text);
     const key = document.uri.toString();
     const previous = this.#reviews.get(key);
     if (
@@ -297,7 +309,7 @@ class ReviewEditor implements vscode.Disposable {
         ? ` ${String(review.faults.length)} items not read.`
         : "";
     void vscode.window.showInformationMessage(
-      `Review: ${String(review.suggestions.length)} suggestions, ${String(placed)} found in the article comments. The Review view lists them all.${notRead}`,
+      `Review: ${String(review.suggestions.length)} suggestions, ${String(placed)} found in the ${review.text} comments. The Review view lists them all.${notRead}`,
     );
     await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
   }
@@ -329,7 +341,7 @@ class ReviewEditor implements vscode.Disposable {
     const place = this.places(document, review).get(suggestion);
     if (alternative === undefined || place?.kind !== "once") {
       void vscode.window.showWarningMessage(
-        `Suggestion #${String(suggestion.number)} needs one match in the article comments.`,
+        `Suggestion #${String(suggestion.number)} needs one match in the ${review.text} comments.`,
       );
       return;
     }

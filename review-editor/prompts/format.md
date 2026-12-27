@@ -1,6 +1,6 @@
 ## How to give your suggestions
 
-A program reads your suggestions and finds each one in the article. Give all
+A program reads your suggestions and finds each one in the text. Give all
 of them in one JSON array, in one code block:
 
 ```json
@@ -15,13 +15,14 @@ of them in one JSON array, in one code block:
 
 Follow these rules:
 
-1. Copy `find` exactly from the article: the same words, punctuation and
+1. Copy `find` exactly from the text: the same words, punctuation and
    Markdown marks (such as `_` and `**`). Keep its punctuation even when it
    breaks the writing guidance. Keep `find` in one paragraph. Do
    not put a bold label in `find`, such as "**Aside: …**", "**Caption, step
    1:**" or "**Credit:**", or the `[Figure:` mark: the program cannot find
-   them. To change a figure's words, quote only the words.
-2. Make `find` occur only once in the article. If the words that you change
+   them. To change a figure's words, quote only the words. Never quote a
+   `[Slide: …]` or `[Click …]` block: its words are not in the text.
+2. Make `find` occur only once in the text. If the words that you change
    occur more than once, add the words around them until `find` is unique.
 3. Keep `find` short: the words that change, and only the words around them
    that make `find` unique. To change a sentence, `find` can be the full
@@ -39,11 +40,11 @@ Follow these rules:
    alternative for a text, put all of them in the `replace` list of one
    suggestion. If the alternatives differ in a way that matters, say how in
    `reason`.
-7. Give the suggestions in the order of the article.
-8. Write straight quotes (`"` and `'`), as the article does. In a JSON
+7. Give the suggestions in the order of the text.
+8. Write straight quotes (`"` and `'`), as the text does. In a JSON
    string, write `"` as `\"`.
 
-For example, in an article that has the word "clock" in many places (so the
+For example, in a text that has the word "clock" in many places (so the
 first `find` holds the words around it). The number of alternatives in each
 edit of this example is not a target: give the number that the text needs.
 
@@ -74,4 +75,4 @@ edit of this example is not a target: give the number that the text needs.
 After the code block, you can give broader feedback on what works well and
 what could improve. Include structural advice and other feedback that does
 not fit naturally into JSON replacements. Use specific examples from the
-article, explain why each point matters, and suggest concrete improvements.
+text, explain why each point matters, and suggest concrete improvements.

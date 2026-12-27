@@ -34,3 +34,11 @@ replacements. The author's notes constrain this feedback too.
 
 2026-12-08: the CLI and extension now match quotes in `<!-- article … -->`
 comments, following the deck's current convention.
+
+2026-12-27: a review can also be of a talk's handout. The matcher, the
+extension and the commands search the comments of the reviewed text only. The
+handout has its own prompt, because the article's prompt gave wrong advice for
+it (`docs/review.md`, "The prompt"). `pnpm article:review` and
+`pnpm handout:review` in the talk replace the pipeline of
+`watch/article-text.ts`, `src/prompt.ts` and `pbcopy`. `prompts/intro.md` is
+now `prompts/article.md`.

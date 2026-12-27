@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { articleSpans, locate, normalQuote, occurrences } from "./match.ts";
+import {
+  commentSpans,
+  locate,
+  normalQuote,
+  occurrences,
+  reviewedText,
+} from "./match.ts";
 import type { Span } from "./match.ts";
 
 const SLIDES = [
@@ -30,19 +36,20 @@ const SLIDES = [
   "",
 ].join("\n");
 
-const spans = articleSpans(SLIDES);
+const spans = commentSpans(SLIDES, "article");
 
 function text(span: Span): string {
   return SLIDES.slice(span.start, span.end);
 }
 
-test("articleSpans gives only the text of article comments", () => {
+test("commentSpans gives only the text of the comments of one text", () => {
   assert.equal(spans.length, 2);
   const [first, second] = spans;
   assert.ok(first && second);
   assert.match(text(first), /^The clock on the wall/);
   assert.match(text(first), /to blame\.\n$/);
   assert.equal(text(second), "The dial was quiet.\n");
+  assert.deepEqual(commentSpans(SLIDES, "handout"), []);
 });
 
 test("a quote matches across a line break, and gives its span in the source", () => {
@@ -96,4 +103,26 @@ test("occurrences counts a quote in all of a text", () => {
   assert.equal(occurrences(SLIDES, "The clock stopped."), 2);
   assert.equal(occurrences(SLIDES, "The Escapement"), 1);
   assert.equal(occurrences(SLIDES, "a dog"), 0);
+});
+
+test("reviewedText is the text with the most quotes, though both share some", () => {
+  const both = [
+    "<!-- article",
+    "The clock stopped. Nobody knew why.",
+    "-->",
+    "<!-- handout",
+    "The clock stopped.",
+    "",
+    "[click] The cat did it. The cat was sorry.",
+    "-->",
+  ].join("\n");
+  const shared = "The clock stopped.";
+  assert.equal(
+    reviewedText(both, [shared, "The cat did it.", "The cat was sorry."]),
+    "handout",
+  );
+  assert.equal(reviewedText(both, [shared, "Nobody knew why."]), "article");
+  assert.equal(reviewedText(both, [shared]), null, "both have it");
+  assert.equal(reviewedText(both, ["a dog"]), null, "neither has it");
+  assert.equal(reviewedText(SLIDES, ["a dog"]), "article", "the only text");
 });

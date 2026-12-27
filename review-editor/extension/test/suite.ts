@@ -39,6 +39,25 @@ const REPLY = [
   "```",
 ].join("\n");
 
+/** A deck whose article and handout share a sentence. */
+const BOTH = [
+  "<!-- article",
+  "The clock stopped. Nobody knew why.",
+  "-->",
+  "",
+  "<!-- handout",
+  "The clock stopped.",
+  "",
+  "[click] The cat did it.",
+  "-->",
+  "",
+].join("\n");
+
+const HANDOUT_REPLY = JSON.stringify([
+  { find: "The clock stopped.", replace: ["It stopped."], reason: "Shorter." },
+  { find: "The cat did it.", reason: "Which cat?" },
+]);
+
 /** Waits until `ready` is true, for at most two seconds. */
 async function until(ready: () => boolean): Promise<void> {
   for (let tries = 0; tries < 40 && !ready(); tries += 1) {
@@ -142,6 +161,27 @@ export async function run(): Promise<void> {
 
     await vscode.commands.executeCommand("reviewEditor.clear");
     assert.equal(api.review(document.uri), undefined);
+    await vscode.commands.executeCommand(
+      "workbench.action.revertAndCloseActiveEditor",
+    );
+
+    // a review of the handout: its edit does not change the article's copy
+    const bothPath = join(directory, "both.md");
+    await writeFile(bothPath, BOTH);
+    const both = await vscode.workspace.openTextDocument(bothPath);
+    await vscode.window.showTextDocument(both);
+    await vscode.commands.executeCommand("reviewEditor.load", HANDOUT_REPLY);
+    assert.equal(api.review(both.uri)?.text, "handout");
+    await vscode.commands.executeCommand(
+      "reviewEditor.apply",
+      { uri: both.uri.toString(), number: 1 },
+      0,
+    );
+    assert.equal(
+      both.getText(),
+      BOTH.replace("handout\nThe clock stopped.", "handout\nIt stopped."),
+    );
+    await vscode.commands.executeCommand("reviewEditor.clear");
     await vscode.commands.executeCommand(
       "workbench.action.revertAndCloseActiveEditor",
     );

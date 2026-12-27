@@ -1,4 +1,4 @@
-# A review of a talk's article
+# A review of a talk's article or handout
 
 **Covers:** the review prompt, its writing skill and the reply format.
 It also covers command-line checks and edits, text wrapping and quote
@@ -13,6 +13,9 @@ matching (`src/match.ts`) or edits (`src/apply.ts`).
 - [`tasks/2026-11-29-public-writing/`](../tasks/2026-11-29-public-writing/PLAN.md):
   the source of writing guidance, and its overlap with the earlier criteria.
 
+A review is of one text: the article or the handout. Each has its own prompt.
+The rules of the reply are the same.
+
 The review is in a web chat, not through an API, so it costs nothing more
 than the chat's plan. This project holds the review protocol. The
 public-writing skill holds the writing guidance. The generator includes
@@ -21,19 +24,44 @@ both in each message, so the chat needs no saved instructions.
 ## The prompt
 
 The steps of a review are in [`../README.md`](../README.md), "Review an
-article".
+article or a handout".
 
-`prompt.ts` prints the message from the files in `prompts/` and the
-public-writing skill. `BEFORE` and `AFTER` in `prompt.ts` give the prompt
-files' order:
+`prompt.ts` makes the message, and puts it on the clipboard. `KINDS` in
+`prompt.ts` gives the prompt files of each text, and their order:
 
-1. `intro.md`: the task, and how to read the article.
-2. The article, from a file or from standard input, between `<article>` tags.
+1. `article.md` or `handout.md`: the task, and how to read the text.
+2. The text, between `<article>` or `<handout>` tags. `prompt.ts` runs the
+   script `article:text` or `handout:text` of the talk in the working
+   directory. So a talk that has these scripts can have a review. They write
+   the text to standard output, and take `--part`, `--section` and
+   `--through`. `handout:text` also takes `--live`.
 3. The public-writing skill's body, without its YAML metadata: what to
    look for and how to write suggested alternatives.
-4. `format.md`: the rules of the reply's format.
-5. `notes.md`: the lead-in to your notes. It says that the notes override
+4. For a handout, `handout-standard.md`: the standard of its text.
+5. `format.md`: the rules of the reply's format.
+6. `notes.md`: the lead-in to your notes. It says that the notes override
    the instructions above them.
+
+**A handout has a prompt of its own.** The first review of a handout used the
+article's prompt, and held the handout to the standard of an article. It asked
+for points that the slide carries, and for one paragraph from the texts of
+four clicks. So the handout's prompt says these things:
+
+- The text is close to good speaker notes: a brief cover of what the speaker
+  says at each click.
+- The slide and the text work together, so the text does not need the
+  slide's points.
+- The reader is looking at the drawing, so the text can point at it ("the
+  axle"), and does not need to describe it.
+- Each click stands alone.
+
+**The review is of the live handout, not of the PDF** (`--live`). The live
+handout shows one click at a time, and a page of the PDF can join some clicks.
+With the PDF's pages, the texts of joined clicks look like one text.
+
+**`handout-standard.md` comes after the skill,** because it says which of the
+skill's advice does not hold for a handout, and the later instruction is the
+stronger one.
 
 The prompt files and the skill hold what is true of every review. Your
 notes hold what is true of this review, such as its focus. Type them at the
@@ -57,15 +85,15 @@ path in the user's `~/.agents/skills/` installation. The generator reads
 the file each time it runs. A web chat cannot read a local path, so the
 message includes the skill's text.
 
-For another installation, give its file with `--writing-skill`. For example:
+For another installation, give its file with `--writing-skill`. For example,
+in the talk's directory:
 
 ```bash
-node src/prompt.ts --writing-skill ~/Develop/agent-house/main/user/skills/public-writing/SKILL.md article.md
+pnpm article:review --writing-skill ~/Develop/agent-house/main/user/skills/public-writing/SKILL.md
 ```
 
-The option also works when the article comes from standard input. If the
-skill cannot be read, the command prints an error and exits with status 2.
-It prints no partial prompt.
+If the skill cannot be read, or the talk's script fails, the command prints an
+error and exits with status 2. It does not change the clipboard.
 
 Apply the skill's guidance to suggested wording. Keep `find` faithful to
 the source, including punctuation that the skill would change. The
@@ -117,12 +145,13 @@ In the talk's directory:
 node ~/Develop/slidev/tools/main/review-editor/src/check.ts --article article.md --slides slides.md reply.txt
 ```
 
-It gives a count of each kind of suggestion, then a line for each one that
+For a review of the handout, give `--handout handout.md` in the place of
+`--article article.md`. It gives a count of each kind of suggestion, then a line for each one that
 cannot be applied as it is:
 
-- **found once in the article comments** means the tool can apply the edit.
+- **found once in the article comments** (or the handout comments) means the tool can apply the edit.
 - **found only in the rendered article** can mean a title or a subtitle.
-  Edit that text by hand.
+  Edit that text by hand. In a handout, it can also be the slide's words.
 - **not found in the article:** the LLM did not copy `find` exactly.
 - **found more than once in the article comments** means `find` needs more
   context.
@@ -145,7 +174,7 @@ node ~/Develop/slidev/tools/main/review-editor/src/apply.ts --article article.md
 ```
 
 It applies the first alternative for each edit that the check finds once
-in the article comments, then writes `slides.md`. Without `--write`, it
+in the text's comments, then writes `slides.md`. Without `--write`, it
 prints the new `slides.md` instead. It prints the check's report, then the
 other alternatives of each edit, so that you can use one of them by hand.
 Review the changes in VS Code's Source Control diff, and revert the ones
@@ -158,12 +187,12 @@ comment, or an edit that the check cannot apply, does not change
 space, a blank line for each paragraph break, the line's `>` marks after each
 break, and straight quotes (`sourceText` in `src/apply.ts`).
 
-**A changed paragraph is wrapped again** at the width set by `ARTICLE_WIDTH`
+**A changed paragraph is wrapped again** at the width set by `COMMENT_WIDTH`
 in `src/apply.ts`. A paragraph here is a
 run of prose lines with the same marks at their start (`rewrap`):
 
 - These lines do not change: a blank line, and a line that starts with a
-  marker (`[figure …]`, `[nofigure]`, `[!aside]`), a table row, a heading, a
+  marker (`[figure …]`, `[nofigure]`, `[visual: …]`, `[!aside]`), a table row, a heading, a
   list item, code, or `<!--` or `-->`, or that ends with a hard break.
 - A `[click]` line can start a run, but no line joins it from above: a
   `[click]` splits the article text into parts.
@@ -176,9 +205,19 @@ So a review changes only the paragraphs that it edits. With no edit to make,
 
 ## How a quote is found
 
-The check searches only the `<!-- article … -->` comments of `slides.md`.
-See "The article text" in `stem/main/watches/docs/article.md`. Each quote
-must fit within one comment. The check searches all article comments,
+The check searches only the comments of the reviewed text in `slides.md`:
+`<!-- article … -->` or `<!-- handout … -->`. See "The article text" in
+`stem/main/watches/docs/article.md`, and `stem/main/watches/docs/handout.md`.
+Each quote must fit within one comment.
+
+**The two texts can share sentences,** so a search of both, or of the wrong
+one, can change the wrong text: in the watches talk, 15 of the 75 sentences of
+Part 1's handout are also in the article. The commands take the text from
+their option. The extension takes the text that has the most of the reply's
+quotes (`reviewedText` in `src/match.ts`), and asks if both have the same
+number.
+
+In a review of the article, the check searches all article comments,
 also when the LLM saw only one part of the article. So a quote that is unique
 in that part, but also occurs in another part, is "found more than once".
 Make that suggestion by hand. On the watches article, a phrase that is unique

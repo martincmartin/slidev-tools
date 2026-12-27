@@ -17,5 +17,5 @@ Before you change or run a project, read its `AGENTS.md`:
   talks install from GitHub.
 - `prettier/`: the Prettier plugin of the talks, which they install from GitHub:
   it formats a deck, its speaker notes and its handout text.
-- `review-editor/`: an LLM's review of a talk's article, and the tools that
+- `review-editor/`: an LLM's review of a talk's article or handout, and the tools that
   apply the review to `slides.md`.

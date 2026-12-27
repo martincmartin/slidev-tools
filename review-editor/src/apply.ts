@@ -1,6 +1,7 @@
-// `node src/apply.ts --article article.md --slides slides.md reply.txt`:
-// make each edit of an LLM's review that the check finds once in the
-// article comments, with its first alternative, and wrap each changed paragraph
+// `node src/apply.ts --article article.md --slides slides.md reply.txt`, or
+// `--handout handout.md` for a review of the handout: make each edit of an
+// LLM's review that the check finds once in that text's comments, with its
+// first alternative, and wrap each changed paragraph
 // again (docs/review.md, "Apply a reply"). It prints the new `slides.md`,
 // or with `--write` it writes it. Exit status as for the check: 1 if a
 // suggestion cannot be used as it is, 2 after a usage error or if a file
@@ -8,15 +9,21 @@
 
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { checkReply, report, usable } from "./check.ts";
-import type { CheckResult } from "./check.ts";
+import {
+  checkReply,
+  FILE_OPTIONS,
+  report,
+  reviewedFile,
+  usable,
+} from "./check.ts";
+import type { CheckResult, Reviewed } from "./check.ts";
 import { readText, runTool } from "./files.ts";
 import { STRAIGHT_QUOTES } from "./match.ts";
 import type { Span } from "./match.ts";
 import type { Edit } from "./suggestions.ts";
 
-/** The column at which to wrap text in article comments. */
-export const ARTICLE_WIDTH = 80;
+/** The column at which to wrap text in the comments. */
+export const COMMENT_WIDTH = 80;
 
 /** A change to a text: `text` takes the place of `span`. */
 export interface Change {
@@ -67,7 +74,8 @@ function startsWithClick(line: string): boolean {
 }
 
 /** Whether a line is prose that a rewrap can join with its neighbours: not
- *  blank, not a line that starts with a marker (`[figure …]`, `[!aside]`;
+ *  blank, not a line that starts with a marker (`[figure …]`, `[visual: …]`,
+ *  `[!aside]`;
  *  `[click]` is prose, but starts its run), a table row, a heading, a list
  *  item, code, or the start or end of a comment, and not ended by a hard
  *  break. */
@@ -119,7 +127,7 @@ function wrapWords(
 export function rewrap(
   text: string,
   spans: readonly Span[],
-  width: number = ARTICLE_WIDTH,
+  width: number = COMMENT_WIDTH,
 ): string {
   const lines = text.split("\n");
   const starts: number[] = [];
@@ -250,15 +258,15 @@ export interface Applied {
   readonly edits: readonly Edit[];
 }
 
-/** `slides` with each edit of `reply` that is found once in its article comments,
- *  with the edit's first alternative, and each changed paragraph wrapped
+/** `slides` with each edit of `reply` that is found once in its reviewed text's
+ *  comments, with the edit's first alternative, and each changed paragraph wrapped
  *  again. With no such edit, `slides` is the same, byte for byte. */
 export function applyReply(
   reply: string,
-  article: string,
+  reviewed: Reviewed,
   slides: string,
 ): Applied {
-  const result = checkReply(reply, article, slides);
+  const result = checkReply(reply, reviewed, slides);
   const edits: Edit[] = [];
   const changes: Change[] = [];
   for (const { suggestion, finding } of result.checked) {
@@ -289,35 +297,32 @@ export function applyReport(applied: Applied): string {
 }
 
 const USAGE =
-  "usage: node src/apply.ts --article ARTICLE.md --slides SLIDES.md [--write] REPLY";
+  "usage: node src/apply.ts (--article ARTICLE.md | --handout HANDOUT.md) --slides SLIDES.md [--write] REPLY";
 
 if (import.meta.main) {
   const { values, positionals } = parseArgs({
-    options: {
-      article: { type: "string" },
-      slides: { type: "string" },
-      write: { type: "boolean" },
-    },
+    options: { ...FILE_OPTIONS, write: { type: "boolean" } },
     allowPositionals: true,
   });
   const [replyPath] = positionals;
+  const file = reviewedFile(values);
   if (
     positionals.length !== 1 ||
     replyPath === undefined ||
-    values.article === undefined ||
+    file === null ||
     values.slides === undefined
   ) {
     console.error(USAGE);
     process.exitCode = 2;
   } else {
-    const { article: articlePath, slides: slidesPath } = values;
+    const { slides: slidesPath } = values;
     await runTool("apply", async () => {
-      const [reply, article, slides] = await Promise.all([
+      const [reply, markdown, slides] = await Promise.all([
         readText(replyPath),
-        readText(articlePath),
+        readText(file.path),
         readText(slidesPath),
       ]);
-      const applied = applyReply(reply, article, slides);
+      const applied = applyReply(reply, { text: file.text, markdown }, slides);
       if (values.write === true) {
         if (applied.slides !== slides) {
           await writeFile(slidesPath, applied.slides);

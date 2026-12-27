@@ -2,8 +2,8 @@
 // with each (docs/extension.md, "A review"). No VS Code here, so that the
 // tests can run it in Node.
 
-import { articleSpans, normalQuote, searcher } from "./match.ts";
-import type { Location } from "./match.ts";
+import { commentSpans, normalQuote, READER_TEXTS, searcher } from "./match.ts";
+import type { Location, ReaderText } from "./match.ts";
 import { parseReply } from "./suggestions.ts";
 import type { ParseFault, Suggestion } from "./suggestions.ts";
 
@@ -11,11 +11,12 @@ export type Status = "open" | "applied" | "dismissed";
 
 const STATUSES: readonly Status[] = ["open", "applied", "dismissed"];
 
-/** What a review keeps between sessions: its reply, the status of each
- *  suggestion, and the alternative of each applied edit (its index), in the
+/** What a review keeps between sessions: its reply, the text that it is a
+ *  review of, the status of each suggestion, and the alternative of each applied edit (its index), in the
  *  order of the suggestions. */
 export interface StoredReview {
   readonly reply: string;
+  readonly text: ReaderText;
   readonly statuses: readonly Status[];
   readonly alternatives: readonly (number | null)[];
 }
@@ -23,14 +24,18 @@ export interface StoredReview {
 /** The suggestions of one reply, and the status of each. */
 export class Review {
   readonly reply: string;
+  /** The text that the reply is a review of: its quotes are looked for only
+   *  there. */
+  readonly text: ReaderText;
   readonly suggestions: readonly Suggestion[];
   readonly faults: readonly ParseFault[];
   readonly #statuses = new Map<Suggestion, Status>();
   /** The index of the alternative of each applied edit. */
   readonly #alternatives = new Map<Suggestion, number>();
 
-  constructor(reply: string) {
+  constructor(reply: string, text: ReaderText) {
     this.reply = reply;
+    this.text = text;
     const parsed = parseReply(reply);
     this.suggestions = parsed.suggestions;
     this.faults = parsed.faults;
@@ -41,17 +46,21 @@ export class Review {
   static restore(stored: unknown): Review | null {
     if (typeof stored !== "object" || stored === null) return null;
     const reply = "reply" in stored ? stored.reply : undefined;
+    // a review from before the handout's has no text: it is of the article
+    const name = "text" in stored ? stored.text : "article";
+    const text = READER_TEXTS.find((known) => known === name);
     const statuses = "statuses" in stored ? stored.statuses : undefined;
     const alternatives =
       "alternatives" in stored ? stored.alternatives : undefined;
     if (
       typeof reply !== "string" ||
+      text === undefined ||
       !Array.isArray(statuses) ||
       !Array.isArray(alternatives)
     ) {
       return null;
     }
-    const review = new Review(reply);
+    const review = new Review(reply, text);
     const count = review.suggestions.length;
     if (statuses.length !== count || alternatives.length !== count) {
       return null;
@@ -73,6 +82,7 @@ export class Review {
   stored(): StoredReview {
     return {
       reply: this.reply,
+      text: this.text,
       statuses: this.suggestions.map((suggestion) => this.status(suggestion)),
       alternatives: this.suggestions.map(
         (suggestion) => this.#alternatives.get(suggestion) ?? null,
@@ -89,9 +99,10 @@ export class Review {
     return this.suggestions.find((suggestion) => suggestion.number === number);
   }
 
-  /** Where each suggestion's quote is in the article comments of `slides`. */
+  /** Where each suggestion's quote is in the comments of the review's text, in
+   *  `slides`. */
   places(slides: string): Map<Suggestion, Location> {
-    const find = searcher(slides, articleSpans(slides));
+    const find = searcher(slides, commentSpans(slides, this.text));
     return new Map(
       this.suggestions.map((suggestion) => [suggestion, find(suggestion.find)]),
     );
@@ -112,7 +123,7 @@ export class Review {
     this.#alternatives.delete(suggestion);
   }
 
-  /** Opens again each applied edit whose quote is once in the article comments
+  /** Opens again each applied edit whose quote is once in its text's comments
    *  again, as after an undo. An edit whose alternative holds its quote
    *  stays applied: its quote is there after the edit, too. Gives whether a
    *  status changed. */

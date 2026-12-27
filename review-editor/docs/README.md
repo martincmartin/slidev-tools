@@ -6,4 +6,5 @@
 - `extension.md`: the VS Code extension: how to install and test it, what
   it shows, and what a review keeps.
 
-The steps of a review are in `../README.md`, "Review an article".
+The steps of a review are in `../README.md`, "Review an article or a
+handout".

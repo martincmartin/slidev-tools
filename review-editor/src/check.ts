@@ -1,26 +1,33 @@
-// `node src/check.ts --article article.md --slides slides.md reply.txt`:
-// read an LLM's review, and say for each suggestion whether its quote is
-// once in the article comments of `slides.md` (docs/review.md, "Check a reply").
+// `node src/check.ts --article article.md --slides slides.md reply.txt`, or
+// `--handout handout.md` for a review of the handout: read an LLM's review,
+// and say for each suggestion whether its quote is once in that text's
+// comments in `slides.md` (docs/review.md, "Check a reply").
 // Exit status 1 if a suggestion cannot be used as it is, 2 after a usage
 // error or if a file cannot be read.
 
 import { parseArgs } from "node:util";
 import { readText, runTool } from "./files.ts";
-import { articleSpans, locate, occurrences } from "./match.ts";
-import type { Span } from "./match.ts";
+import { commentSpans, locate, occurrences, READER_TEXTS } from "./match.ts";
+import type { ReaderText, Span } from "./match.ts";
 import { parseReply } from "./suggestions.ts";
 import type { ParseFault, Suggestion } from "./suggestions.ts";
+
+/** What the LLM reviewed: which text, and its Markdown, as the talk's export
+ *  gave it. */
+export interface Reviewed {
+  readonly text: ReaderText;
+  readonly markdown: string;
+}
 
 /** Where a suggestion's quote is. */
 export type Finding =
   | { readonly kind: "once"; readonly span: Span }
-  /** Found only in the rendered article, such as a title. */
+  /** Found only in the Markdown that the LLM read, such as a title. */
   | { readonly kind: "outside" }
-  /** Not in the article: the LLM did not copy it exactly. */
+  /** Not in that Markdown: the LLM did not copy it exactly. */
   | { readonly kind: "missing" }
   | { readonly kind: "repeated"; readonly count: number }
-  /** An edit once in the article comments, on the same text as an earlier
-   *  edit. */
+  /** An edit once in the comments, on the same text as an earlier edit. */
   | {
       readonly kind: "overlap";
       readonly span: Span;
@@ -33,26 +40,27 @@ export interface Checked {
 }
 
 export interface CheckResult {
+  readonly text: ReaderText;
   readonly checked: readonly Checked[];
   readonly faults: readonly ParseFault[];
 }
 
-/** Each suggestion of `reply`, and where its quote is in the article comments of
- *  `slides`; `article` is the text that the LLM reviewed. */
+/** Each suggestion of `reply`, and where its quote is in the comments of the
+ *  reviewed text in `slides`. */
 export function checkReply(
   reply: string,
-  article: string,
+  { text, markdown }: Reviewed,
   slides: string,
 ): CheckResult {
   const parsed = parseReply(reply);
-  const spans = articleSpans(slides);
+  const spans = commentSpans(slides, text);
   const taken: { span: Span; suggestion: Suggestion }[] = [];
   const checked = parsed.suggestions.map((suggestion): Checked => {
     const location = locate(slides, spans, suggestion.find);
     if (location.kind === "repeated") return { suggestion, finding: location };
     if (location.kind === "missing") {
       const kind =
-        occurrences(article, suggestion.find) > 0 ? "outside" : "missing";
+        occurrences(markdown, suggestion.find) > 0 ? "outside" : "missing";
       return { suggestion, finding: { kind } };
     }
     // a comment can be on an edit's text; two edits cannot
@@ -69,7 +77,7 @@ export function checkReply(
           finding: { kind: "overlap", span, with: earlier.suggestion },
         };
   });
-  return { checked, faults: parsed.faults };
+  return { text, checked, faults: parsed.faults };
 }
 
 /** Whether every suggestion can be used: applied, or (`outside`) made by
@@ -105,10 +113,10 @@ export function report(result: CheckResult): string {
   const comments = result.checked.length - edits.length;
   const lines = [
     `${String(items)} items, ${String(edits.length)} edits with ${String(alternatives)} alternatives, ${String(comments)} comments.`,
-    `${String(count("once"))} found once in the article comments`,
-    `${String(count("outside"))} found only in the rendered article. Edit by hand.`,
-    `${String(count("missing"))} not found in the article`,
-    `${String(count("repeated"))} found more than once in the article comments`,
+    `${String(count("once"))} found once in the ${result.text} comments`,
+    `${String(count("outside"))} found only in the rendered ${result.text}. Edit by hand.`,
+    `${String(count("missing"))} not found in the ${result.text}`,
+    `${String(count("repeated"))} found more than once in the ${result.text} comments`,
     `${String(count("overlap"))} edits on the same text as an earlier edit`,
     `${String(result.faults.length)} not read`,
   ];
@@ -147,35 +155,53 @@ export function report(result: CheckResult): string {
   );
 }
 
+/** The options of `check.ts` and `apply.ts` that name their files. */
+export const FILE_OPTIONS = {
+  article: { type: "string" },
+  handout: { type: "string" },
+  slides: { type: "string" },
+} as const;
+
+/** The reviewed text, and the path of its Markdown, from the option that
+ *  gives it, or `null` if there is not exactly one. */
+export function reviewedFile(
+  values: Readonly<Partial<Record<ReaderText, string>>>,
+): { readonly text: ReaderText; readonly path: string } | null {
+  const given = READER_TEXTS.flatMap((text) => {
+    const path = values[text];
+    return path === undefined ? [] : [{ text, path }];
+  });
+  const [only] = given;
+  return only === undefined || given.length > 1 ? null : only;
+}
+
 const USAGE =
-  "usage: node src/check.ts --article ARTICLE.md --slides SLIDES.md REPLY";
+  "usage: node src/check.ts (--article ARTICLE.md | --handout HANDOUT.md) --slides SLIDES.md REPLY";
 
 if (import.meta.main) {
   const { values, positionals } = parseArgs({
-    options: {
-      article: { type: "string" },
-      slides: { type: "string" },
-    },
+    options: FILE_OPTIONS,
     allowPositionals: true,
   });
   const [replyPath] = positionals;
+  const file = reviewedFile(values);
   if (
     positionals.length !== 1 ||
     replyPath === undefined ||
-    values.article === undefined ||
+    file === null ||
     values.slides === undefined
   ) {
     console.error(USAGE);
     process.exitCode = 2;
   } else {
-    const { article: articlePath, slides: slidesPath } = values;
+    const { slides: slidesPath } = values;
     await runTool("check", async () => {
-      const [reply, article, slides] = await Promise.all([
+      const [reply, markdown, slides] = await Promise.all([
         readText(replyPath),
-        readText(articlePath),
+        readText(file.path),
         readText(slidesPath),
       ]);
-      const result = checkReply(reply, article, slides);
+      const result = checkReply(reply, { text: file.text, markdown }, slides);
       process.stdout.write(report(result));
       if (!usable(result)) process.exitCode = 1;
     });

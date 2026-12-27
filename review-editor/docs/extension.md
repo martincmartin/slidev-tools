@@ -11,7 +11,7 @@ extension.
 (why an extension, and not a web app, a native app or Google Docs).
 
 The steps of a review, from the article to the saved `slides.md`, are in
-[`../README.md`](../README.md), "Review an article". The prompt and the
+[`../README.md`](../README.md), "Review an article or a handout". The prompt and the
 reply's format: [`review.md`](review.md).
 The extension uses the same code as `check.ts` and `apply.ts` to find each
 quote and to make each edit, so it finds, writes and wraps text as they do.
@@ -46,7 +46,8 @@ The extension's publisher is `local`: it is not on the Marketplace.
 
 ## What you see
 
-For each open suggestion with one match in the article comments, the editor
+For each open suggestion with one match in the comments of the reviewed text
+([`review.md`](review.md), "How a quote is found"), the editor
 shows these items.
 
 - **An edit:** the words that its first alternative changes are struck out,
@@ -68,7 +69,7 @@ with a check, `extension/review.svg`), not a place in the Explorer: an
 author can hide the Explorer's views, or use a different side bar, and then
 does not find it. It lists every suggestion of the review, in the order of
 the reply, with each suggestion's status. It reports "No match in the article
-comments" for a quote it cannot find, or "found 2 times" for a duplicate.
+comments" (or "handout comments") for a quote it cannot find, or "found 2 times" for a duplicate.
 Edit these suggestions by hand. Each tooltip gives its
 reason, an edit's original text, and its alternatives. A click on a suggestion shows its text in the
 editor, selected. Its inline buttons apply (with a choice of alternative),
@@ -76,8 +77,10 @@ dismiss, or open it again.
 
 ## A review
 
-A review is the suggestions of one reply, and the status of each: open,
-applied or dismissed (`Review` in `src/review.ts`).
+A review is the suggestions of one reply, the text that it is a review of (the
+article or the handout), and the status of each suggestion: open, applied or
+dismissed (`Review` in `src/review.ts`). A review that was kept before the
+extension knew the handout is of the article.
 
 A file has one review at a time. To load a new reply into a file whose
 review has open suggestions, the extension asks first. **Review: Clear
@@ -88,7 +91,7 @@ Suggestions** removes the review of the file that the Review view shows.
   text that changed (`minimalChange`), so that the text and the cursor
   around it do not move.
 - **Undo** (Cmd+Z) undoes the edit as any other. Then the edit's quote is in
-  the article comments again, so the edit is open again (`reopenUndone`). An edit
+  its comments again, so the edit is open again (`reopenUndone`). An edit
   whose alternative holds its quote ("clock" to "clock tower") stays
   applied: its quote is there after the edit, too.
 - **Edit by hand** at any time. After each change, the extension finds each
@@ -110,6 +113,7 @@ and extensions, no other extensions, and an empty folder
 3 seconds. The tests load a reply (as an argument of `reviewEditor.load`, not
 from the clipboard, which is the user's), read the code lenses and the hover,
 apply an edit, undo it, dismiss and reopen a comment, and clear the review.
+They also load a review of a handout that shares a sentence with the article.
 The undo is an edit that puts the old text back, not the `undo` command:
 the command acts only on a focused editor, and the window has no focus when
 it opens behind other windows or while the screen is locked.
