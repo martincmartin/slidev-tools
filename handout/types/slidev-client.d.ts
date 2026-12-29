@@ -13,4 +13,11 @@ export declare function useNav(): {
   readonly slides: Ref<readonly RoutedSlide[]>;
   readonly clicksTotal: ComputedRef<number>;
   readonly go: (no: number, clicks?: number) => Promise<void>;
+  /** vue-router's, as far as this package uses it. */
+  readonly router: {
+    readonly resolve: (to: {
+      readonly path: string;
+      readonly query: Readonly<Record<string, string>>;
+    }) => { readonly href: string };
+  };
 };

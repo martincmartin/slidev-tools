@@ -6,7 +6,8 @@ for readers. It has two parts:
 
 - **`slidev-handout`**, a command that makes the PDF, or checks it.
 - **The live page**, `/handout/<slide>` on the dev server: the slide above its
-  text, as you write it.
+  text, as you write it. A talk's script can also build it as static files, for
+  a web site (`buildWeb`).
 
 It is a Slidev addon, the package `slidev-addon-handout`.
 [`docs/handout.md`](docs/handout.md) has each setting, and how it works.

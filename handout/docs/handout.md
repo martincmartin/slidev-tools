@@ -1,7 +1,8 @@
 # The handout
 
 **Covers:** the handout text and its markers, which slides and clicks get a
-page, the command, the live page, a page's layout, and how the PDF is made.
+page, the command, the live page, on the dev server and as static files, a
+page's layout, and how the PDF is made.
 **Read before** you change a talk's handout text or its handout keys, or a file
 in `src/`, `setup/` or `views/`. **Tasks:**
 [`../tasks/2026-12-25-shared-handout/`](../tasks/2026-12-25-shared-handout/PLAN.md)
@@ -99,7 +100,8 @@ The dev server prints the page's URL when it starts, under Slidev's own list
 text, as a page of the PDF shows them. A save of the text shows at once. The PDF
 is the handout: this page is for writing it, with no wait.
 
-- **The slide is the live deck**, in an iframe. The deck's keys step it. The
+- **The slide is the live deck**, in an iframe. The deck's keys step it. On a
+  touch screen, a swipe does, on the slide or beside it. The
   page's address follows the deck, so a reload comes back to the same click.
 - **O chooses a slide** (and `` ` `` and G): each slide of the talk, with what
   the handout has of it. Type a number, or words of the title. Slidev's own
@@ -108,7 +110,25 @@ is the handout: this page is for writing it, with no wait.
   the slide on the page, then each other slide whose text does not parse. A
   problem with the clicks of another slide does not show: Slidev counts a
   slide's clicks only as it draws the slide.
-- The page exists on the dev server only.
+
+### The live page as static files
+
+**`buildWeb(root, out, base)` (`src/build.ts`) builds the live page of the talk
+in `root` into `out`,** for a web server that serves `out` at `base`, such as
+`/talks/watches/`. `base` opens the first slide's page. A talk's own script
+calls it. For example, `wordpress/handout-site.ts` in the watches talk puts the
+page at an address that only some people have.
+
+- **The server needs no code and no rule.** The slide and the click are in the
+  address's hash (`#/handout/27?clicks=3`), so the server sends `index.html`
+  only for `base` itself. Not an oversight: with a file for each address
+  (`handout/27/index.html`), a host can redirect an address with no last slash
+  to `http://`. A browser then blocks the slide's frame as mixed content.
+- **`VITE_HANDOUT_BUILD` is `web` in this build,** and not `1`. The slides are
+  live, so a talk can play the films that the PDF cannot show.
+- **The page is for readers:** O shows the slides with no notes for the author.
+- **The build has the whole deck,** with its presenter view and the speaker
+  notes.
 
 ## The page
 
@@ -156,5 +176,6 @@ package's: while a talk links to a working copy, this package's Playwright is
 another version, whose browser may not be there.
 
 **What the tool uses of Slidev is not all public API:** `slideWidth`,
-`slideHeight`, `configs`, `window.__slidev__` (on the dev server) and the
-`print=clicks` query. After an upgrade of Slidev, run `pnpm test` here.
+`slideHeight`, `configs`, `window.__slidev__` (Slidev's on the dev server,
+`setup/main.ts`'s in the web build) and the `print=clicks` and `embedded`
+queries. After an upgrade of Slidev, run `pnpm test` here.

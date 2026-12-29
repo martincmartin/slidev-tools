@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   deckPlace,
+  framedDeck,
   matchingRows,
   moveDeck,
   opensChooser,
@@ -73,6 +74,17 @@ test("a deck whose router has not read its address yet has no place, and does no
   });
   await moveDeck(deckAt(true, 11), "go", 5);
   assert.deepEqual(moves, [5]);
+});
+
+test("the frame's flag goes in the query, also when the slide is in the hash", () => {
+  assert.equal(
+    framedDeck("https://a.test/talk/#/3?clicks=2"),
+    "https://a.test/talk/?embedded=true#/3?clicks=2",
+  );
+  assert.equal(
+    framedDeck("https://a.test/3?clicks=2"),
+    "https://a.test/3?clicks=2&embedded=true",
+  );
 });
 
 test("the keys step the deck as the deck's own do", () => {

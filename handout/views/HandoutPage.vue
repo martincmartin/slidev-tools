@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// The live page of the handout, on the dev server, at
+// The live page of the handout, on the dev server and in the web build, at
 // /handout/<slide>?clicks=<click> (../docs/handout.md, "The live page"): the
 // live deck above the column of its handout text, as a page of the PDF
 // (../src/pdf.ts) shows them, and a footer under them: a line with the slide,
-// the click and the keys that go to another, and under it a line for each of
-// the handout's problems, if it has any. The PDF is the handout; this page is
-// for writing it, with no wait.
+// the click and how to go to another, by key or by swipe, and under it a line
+// for each of the handout's problems, if it has any.
 //
 // - THE SLIDE is the deck itself, in an iframe, at the pixels it fills: it
 //   steps with its own keys, or with this page's, which are the deck's. The
@@ -27,6 +26,7 @@ import {
   useElementSize,
   useEventListener,
   useIntervalFn,
+  usePointerSwipe,
   useStyleTag,
   useWindowSize,
 } from "@vueuse/core";
@@ -55,6 +55,7 @@ import {
 } from "../src/text.ts";
 import {
   deckPlace,
+  framedDeck,
   moveDeck,
   opensChooser,
   routeInput,
@@ -74,7 +75,7 @@ const props = defineProps<{
   clicks: number;
 }>();
 
-/** CSS px: the footer's line. */
+/** CSS px: the footer's line, if the window is wide enough for one. */
 const LINE_HEIGHT = 28;
 /** ms between reads of where the deck is: the deck is another document,
  *  whose changes this page's Vue does not see. */
@@ -90,13 +91,20 @@ useStyleTag(
   computed(() => pageStyle(canvas.value)),
   { id: "handout-page-style" },
 );
-const { slides } = useNav();
+const { slides, router } = useNav();
 const inputs = computed(() => slides.value.map(routeInput));
 const handout = computed(() => talkHandout(inputs.value));
 
-const base = import.meta.env.BASE_URL;
+/** The address of the page at `path`, which starts with "/", at `clicks`. */
+function addressOf(path: string, clicks: number): string {
+  const query: Record<string, string> =
+    clicks > 0 ? { clicks: String(clicks) } : {};
+  return router.resolve({ path, query }).href;
+}
 /** The deck's address, once: a new one would load the deck again. */
-const deckSrc = `${base}${String(props.no)}?embedded=true${props.clicks > 0 ? `&clicks=${String(props.clicks)}` : ""}`;
+const deckSrc = framedDeck(
+  new URL(addressOf(`/${String(props.no)}`, props.clicks), location.href).href,
+);
 const frame = useTemplateRef<HTMLIFrameElement>("frame");
 const shown = useTemplateRef<HTMLElement>("shown");
 
@@ -115,11 +123,10 @@ useIntervalFn(() => {
 }, READ_MS);
 watch(place, (now) => {
   if (now === null) return;
-  const query = now.clicks > 0 ? `?clicks=${String(now.clicks)}` : "";
   history.replaceState(
     history.state,
     "",
-    `${base}handout/${String(now.no)}${query}`,
+    addressOf(`/handout/${String(now.no)}`, now.clicks),
   );
 });
 
@@ -144,6 +151,15 @@ useEventListener(window, "keydown", (event: KeyboardEvent) => {
   if (step === undefined) return;
   event.preventDefault();
   move(step);
+});
+// A swipe beside the slide steps the deck, as Slidev makes one on the slide do.
+usePointerSwipe(useTemplateRef<HTMLElement>("view"), {
+  pointerTypes: ["touch"],
+  onSwipeEnd(_event, direction) {
+    if (choosing.value) return;
+    if (direction === "left") move("next");
+    else if (direction === "right") move("prev");
+  },
 });
 // The deck's own keys for its overview would open it in the frame, too
 // small to read: open the page's chooser instead. Before the deck's
@@ -233,21 +249,25 @@ const problems = computed<SlideError[]>(() => {
   ];
 });
 
-/** Each slide of the talk, for the chooser, with what the handout has of
- *  it, or its first problem. */
+/** Whether the page is for readers, on the web, and not for the author. */
+const forReaders = import.meta.env.VITE_HANDOUT_BUILD === "web";
+/** Each slide of the talk, for the chooser, with its first problem, or, for
+ *  the author, what the handout has of it. */
 const rows = computed<ChooserRow[]>(() =>
   inputs.value.map(({ no, title }) => {
     const error = handout.value.errors.find((each) => each.no === no);
     const inHandout = handout.value.slides.find((each) => each.no === no);
     const note = error
       ? error.message
-      : !inHandout
-        ? "not in the handout"
-        : inHandout.parts.length === 0
-          ? "no handout text"
-          : typeof inHandout.pages === "string"
-            ? ""
-            : `pages at clicks ${inHandout.pages.join(", ")}`;
+      : forReaders
+        ? ""
+        : !inHandout
+          ? "not in the handout"
+          : inHandout.parts.length === 0
+            ? "no handout text"
+            : typeof inHandout.pages === "string"
+              ? ""
+              : `pages at clicks ${inHandout.pages.join(", ")}`;
     return { no, title, note, problem: error !== undefined };
   }),
 );
@@ -281,11 +301,11 @@ const slideBox = computed(() => ({
   width: px(canvas.value.width * scale.value),
   height: px(canvas.value.height * scale.value),
 }));
-const lineBox = { height: px(LINE_HEIGHT) };
+const lineBox = { minHeight: px(LINE_HEIGHT) };
 </script>
 
 <template>
-  <div class="handout-view">
+  <div ref="view" class="handout-view">
     <!-- A theme can set its colours in a .slidev-layout only. The page is
          outside this one, so that the theme's rules for a slide cannot change
          it: it is laid out as the PDF lays it out. -->
@@ -315,10 +335,11 @@ const lineBox = { height: px(LINE_HEIGHT) };
           <span>Slide {{ place.no }} / {{ slides.length }}</span>
           <span>Click {{ place.clicks }} / {{ place.clicksTotal }}</span>
         </template>
-        <span>Previous / next click (← / →)</span>
-        <span>Previous / next slide (↑ / ↓)</span>
+        <span class="handout-view-keys">Previous / next click (← / →)</span>
+        <span class="handout-view-keys">Previous / next slide (↑ / ↓)</span>
+        <span class="handout-view-swipe">Previous / next click (swipe)</span>
         <button type="button" @click="choosing = true">
-          Choose a slide (O)
+          Choose a slide<span class="handout-view-keys"> (O)</span>
         </button>
       </div>
       <ul v-if="problems.length > 0" class="handout-view-problems">
@@ -390,11 +411,24 @@ const lineBox = { height: px(LINE_HEIGHT) };
 }
 .handout-view-line {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  column-gap: 28px;
   align-items: center;
   justify-content: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.handout-view-swipe {
+  display: none;
+}
+/* A touch screen: a phone or a tablet, with no keys. */
+@media (hover: none) and (pointer: coarse) {
+  .handout-view-keys {
+    display: none;
+  }
+  .handout-view-swipe {
+    display: inline;
+  }
 }
 .handout-view-footer button {
   padding: 0;

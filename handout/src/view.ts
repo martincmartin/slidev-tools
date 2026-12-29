@@ -73,6 +73,15 @@ export interface DeckPlace {
   readonly clicksTotal: number;
 }
 
+/** The address of the deck in the page's frame. `address` is the deck's own,
+ *  absolute. Slidev reads `embedded` from the address's query, and not from
+ *  its hash, where the web build has the slide and its click. */
+export function framedDeck(address: string): string {
+  const url = new URL(address);
+  url.searchParams.set("embedded", "true");
+  return url.href;
+}
+
 /** A step of the deck, by the name of its nav's function. */
 export type DeckStep = "next" | "prev" | "nextSlide" | "prevSlide";
 
@@ -83,8 +92,9 @@ function field(object: unknown, key: string): unknown {
     : undefined;
 }
 
-/** The nav of the deck in `view`: its `$slidev.nav`, which Slidev puts on
- *  `window.__slidev__` on the dev server only. Nothing while the deck loads:
+/** The nav of the deck in `view`: its `$slidev.nav`, on `window.__slidev__`.
+ *  Slidev puts it there on the dev server only, and ../setup/main.ts in the web
+ *  build. Nothing while the deck loads:
  *  until its router has read the address, `hasPrimarySlide` is false, and its
  *  slide is slide 1, whatever the address says. */
 function navOf(view: Window | null): unknown {
