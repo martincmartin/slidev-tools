@@ -32,8 +32,9 @@ keeps the lines of the three comments too.
 
 ## Other Markdown
 
-Prettier's own Markdown parser formats it, after the check for `*` in math. The
-plugin names no language, so that it does not claim the talk's docs.
+Prettier's own Markdown parser formats it, after the checks for `*` in math and
+for a fence that is indented too far (below). The plugin names no language, so
+that it does not claim the talk's docs.
 
 ## What it refuses
 
@@ -41,6 +42,15 @@ The format fails, and changes nothing, in these cases:
 
 - **`*` in math.** Prettier reads two `*` in one paragraph as emphasis, also in
   `$…$`, and writes `_`. Write `\ast`.
+- **A code fence that is indented too far, in a doc.** Markdown reads it as text
+  when it is four spaces or more to the right of the text that holds it. A
+  reader then sees the backticks, and the text after the code can show as code
+  too. With no blank line before the fence, Prettier also joins it to the code.
+  In a list item, indent a block 2 spaces more than the `-`, also in `- [ ] `, or
+  3 more than the `1.`. Prettier aligns the lines of an item's first paragraph
+  with the text after `- [ ] `, so 6 spaces look right there, and are not. A deck
+  is not checked: its author sees each slide, and a component's markup can be
+  indented by four spaces.
 - **A wrap that would change what a reader sees**, because a word at the start
   or the end of a line became Markdown syntax. Rewrite the sentence that the
   message names.

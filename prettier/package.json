@@ -1,7 +1,7 @@
 {
   "name": "slidev-prettier",
   "version": "0.1.0",
-  "description": "A Prettier plugin for a Slidev talk: it formats the deck, wraps its speaker notes and handout text, and refuses `*` in math.",
+  "description": "A Prettier plugin for a Slidev talk: it formats the deck, wraps its speaker notes and handout text, and refuses `*` in math and a fence that is indented too far.",
   "private": true,
   "type": "module",
   "keywords": [

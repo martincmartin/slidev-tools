@@ -19,8 +19,8 @@
 // Markdown wrap would join.
 import type { Parser, ParserOptions, SupportOptions } from "prettier";
 import { format } from "prettier";
-import { parsers as markdownParsers } from "prettier/plugins/markdown";
 import slidevPlugin from "prettier-plugin-slidev";
+import { type MarkdownNode, markdownTree } from "./markdown.ts";
 import { refusingStarsInMath } from "./math.ts";
 import { slidevParserFor } from "./slidev-parser.ts";
 
@@ -51,27 +51,6 @@ const KEPT = (index: number): string => `KEPTQUOTEBLOCK${String(index)}X`;
 const KEPT_PADDED = /\n{2,}(KEPTQUOTEBLOCK\d+X)\n{2,}/g;
 /** A quote block's prefix, which its wrapped text loses from the width. */
 const QUOTE_PREFIX = "> ";
-
-/** A node of Prettier's Markdown tree (mdast), as `readerBlocks` reads
- *  it. */
-interface MarkdownNode {
-  readonly type?: string;
-  readonly value?: unknown;
-  readonly children?: readonly MarkdownNode[];
-  readonly position?: {
-    readonly start: { readonly line: number; readonly offset: number };
-    readonly end: { readonly offset: number };
-  };
-}
-
-/** The tree of `markdown`, as Prettier's Markdown parser reads it. */
-async function markdownTree(markdown: string): Promise<MarkdownNode> {
-  // the Markdown parser reads no option
-  return (await markdownParsers.markdown.parse(
-    markdown,
-    {} as ParserOptions<unknown>,
-  )) as MarkdownNode;
-}
 
 /** `node` as a reader sees it: without its positions, and with each run of
  *  white space in a text as one space, as a line break in a paragraph is.

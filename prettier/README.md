@@ -1,8 +1,9 @@
 # slidev-prettier
 
 A Prettier plugin for a [Slidev](https://sli.dev) talk. It formats the deck,
-wraps its speaker notes and its handout text, and refuses `*` in math, which
-Prettier would change with no error. What it does and why:
+wraps its speaker notes and its handout text, and refuses two mistakes that give
+no error: `*` in math, and a code fence that is indented too far. What it does
+and why:
 [`docs/format.md`](docs/format.md).
 
 ## Add it to a talk
