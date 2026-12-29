@@ -3,6 +3,8 @@
 // (../setup/main.ts), and the deck in the page's iframe (../docs/handout.md,
 // "The live page").
 
+import { TEXT_PX, columnHeight } from "./page.ts";
+import type { Canvas } from "./page.ts";
 import { handoutSlides } from "./text.ts";
 import type { HandoutSlide, HandoutSlideInput } from "./text.ts";
 
@@ -80,6 +82,86 @@ export function framedDeck(address: string): string {
   const url = new URL(address);
   url.searchParams.set("embedded", "true");
   return url.href;
+}
+
+/** The media query of a touch screen with no keys, as on a phone. */
+export const TOUCH_SCREEN = "(hover: none) and (pointer: coarse)";
+
+/** CSS px: if the PDF's page, scaled to the window, would show its text
+ *  smaller than this, the slide and the text get boxes of their own. A
+ *  phone's page has 6 to 8 px, and a small laptop's 14. */
+const LEAST_TEXT_PX = 11;
+/** CSS px: the footer's line, if the window is wide enough for one. */
+export const LINE_HEIGHT = 28;
+/** The slide's least share of the width, with its text beside it. */
+const SLIDE_SHARE = 0.6;
+/** CSS px: the width of a text beside its slide, about 40 characters. A wider
+ *  window makes the slide wider, and not the text. */
+const BESIDE_WIDTH = 300;
+
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A box in the live page, in CSS px. */
+export interface Box extends Size {
+  readonly left: number;
+  readonly top: number;
+}
+
+/** Where the live page shows a slide and its text: as the PDF's page does,
+ *  drawn at `scale`, over the footer; or, in a window too small for that, each
+ *  in a box of its own, so that the text can have a size that is easy to read.
+ *  The footer is then under the text only, as wide as its box. */
+export type ViewLayout =
+  | { readonly kind: "page"; readonly scale: number }
+  | { readonly kind: "boxes"; readonly slide: Box; readonly text: Box };
+
+/** The layout in a window of the size `view`, for a page `pageTall` CSS px
+ *  tall and a footer `footerTall`. The text's box is beside the slide in a wide
+ *  window, and under it in a tall one. */
+export function viewLayout(
+  view: Size,
+  canvas: Canvas,
+  pageTall: number,
+  footerTall: number,
+): ViewLayout {
+  const { width, height } = view;
+  const scaleOf = (tall: number, footer: number): number =>
+    Math.max(0.1, Math.min(width / canvas.width, (height - footer) / tall));
+  // from the least page and footer, not these: neither a long text nor a
+  // footer that wraps, as it does in one kind only, must change the kind
+  const least = scaleOf(canvas.height + columnHeight(canvas), LINE_HEIGHT);
+  if (TEXT_PX * least >= LEAST_TEXT_PX) {
+    return { kind: "page", scale: scaleOf(pageTall, footerTall) };
+  }
+  const ratio = canvas.width / canvas.height;
+  const beside = width > height;
+  const slideWidth = beside
+    ? Math.min(
+        Math.max(width * SLIDE_SHARE, width - BESIDE_WIDTH),
+        height * ratio,
+      )
+    : width;
+  const slideHeight = slideWidth / ratio;
+  const left = beside ? slideWidth : 0;
+  const top = beside ? 0 : slideHeight;
+  return {
+    kind: "boxes",
+    slide: {
+      left: 0,
+      top: beside ? (height - slideHeight) / 2 : 0,
+      width: slideWidth,
+      height: slideHeight,
+    },
+    text: {
+      left,
+      top,
+      width: width - left,
+      height: Math.max(0, height - top - footerTall),
+    },
+  };
 }
 
 /** A step of the deck, by the name of its nav's function. */

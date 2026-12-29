@@ -102,7 +102,25 @@ is the handout: this page is for writing it, with no wait.
 
 - **The slide is the live deck**, in an iframe. The deck's keys step it. On a
   touch screen, a swipe does, on the slide or beside it. The
-  page's address follows the deck, so a reload comes back to the same click.
+  page's address follows the deck, so a reload comes back to the same click. A
+  new address in the same tab moves the deck.
+- **In a small window, as on a phone, the slide and its text are apart.** The
+  PDF's page would show its text there at 6 to 8 px. So the text has a box of its
+  own, at 15 px: beside the slide if the window is wide, and under it if the
+  window is tall (`viewLayout` in `src/view.ts`). The footer is under the text
+  only, so a slide beside it can be as tall as the window. A long text scrolls,
+  and fades at the box's ends. Each click scrolls to its own part, so that new
+  text is never out of sight: the older text goes off the top, and a swipe down
+  brings it back. It then stays there until the next click, also when the
+  address bar comes back and changes the box's size.
+- **A phone can give the page its whole screen.** Where the browser can do it, as
+  on Android and on an iPad, the footer has a "Full screen" button. An iPhone's
+  browsers can do it for a video only. So on each phone the first swipe up hides
+  the address bar: the window scrolls, over nothing, and the page is fixed to it.
+  The text does not scroll until then, so that a swipe on a long text does it
+  too, unless it has older text off the top. A pull at the top does not load the
+  page again. This was checked in Chrome on an Android emulator, and not on an
+  iPhone.
 - **O chooses a slide** (and `` ` `` and G): each slide of the talk, with what
   the handout has of it. Type a number, or words of the title. Slidev's own
   overview would open in the slide's frame, too small to read.

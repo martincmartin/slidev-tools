@@ -28,6 +28,8 @@ const CSS_PX_PER_IN = 96;
  *  it. It stands in the column's top padding, so a line of captions does not
  *  move the text; a second line does. */
 const CAPTION = { fontSize: 14, lineHeight: 19, above: 8 } as const;
+/** The column's text, in CSS px. */
+export const TEXT_PX = 18;
 /** The column's padding at its top and bottom, in CSS px. */
 const COLUMN_PADDING = 36;
 
@@ -126,7 +128,7 @@ html, body { margin: 0; }
   box-sizing: border-box;
   padding: ${String(COLUMN_PADDING)}px 32px;
   border-top: 1px solid var(--handout-border);
-  font-size: 18px;
+  font-size: ${String(TEXT_PX)}px;
   line-height: 1.45;
   overflow: hidden;
 }

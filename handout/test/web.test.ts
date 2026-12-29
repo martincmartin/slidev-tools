@@ -133,6 +133,17 @@ test("the web build is the live page, from files alone", async () => {
       await page.locator("iframe").focus();
       await page.keyboard.press("ArrowLeft");
       await columnAt(page, "Slide 3 / 6Click 1 / 2");
+      // an address that the reader puts in this tab moves the deck, also the
+      // one that the page opened at: the hash loads nothing again
+      for (const [hash, place] of [
+        ["#/handout/2", "Slide 2 / 6"],
+        ["#/handout/3?clicks=2", "Slide 3 / 6Click 2 / 2"],
+      ] as const) {
+        await page.evaluate((address) => {
+          location.hash = address;
+        }, hash);
+        await columnAt(page, place);
+      }
 
       // a phone, held upright: no keys, and nothing of the footer is cut off
       const phone = await browser.newContext({
@@ -145,7 +156,10 @@ test("the web build is the live page, from files alone", async () => {
       await small.goto(`${origin}${BASE}#/handout/3`);
       await columnAt(small, "Slide 3 / 6Click 0 / 2");
       const line = small.locator(".handout-view-line");
-      assert.match(await line.innerText(), /\(swipe\)\s+Choose a slide$/);
+      assert.match(
+        await line.innerText(),
+        /\(swipe\)\s+Choose a slide\s+Full screen$/,
+      );
       const edges = await line
         .locator(":scope > :visible")
         .evaluateAll((items) =>
@@ -155,6 +169,49 @@ test("the web build is the live page, from files alone", async () => {
           }),
         );
       assert.ok(Math.min(...edges) >= 0 && Math.max(...edges) <= 360);
+      // the text is under the slide, or beside it on the phone's side, at a
+      // size to read; a turn of the phone does not load the deck again
+      await small.evaluate(() => {
+        Object.assign(window.frames[0] ?? {}, { sameDeck: true });
+      });
+      for (const [width, height, side] of [
+        [360, 640, "under"],
+        [640, 300, "beside"],
+        [360, 640, "under"],
+      ] as const) {
+        await small.setViewportSize({ width, height });
+        await small
+          .locator(".handout-view-line", { hasText: "Slide 3" })
+          .waitFor();
+        await small.waitForFunction(
+          (wide) =>
+            document.querySelector("iframe")?.offsetWidth === Math.round(wide),
+          side === "beside" ? width * 0.6 : width,
+        );
+        const slide = await small.locator("iframe").boundingBox();
+        const words = await small.locator(".handout-view-text").boundingBox();
+        const footer = await small
+          .locator(".handout-view-footer")
+          .boundingBox();
+        assert.ok(slide && words && footer);
+        // the footer is under the text, and not under a slide beside it
+        assert.equal(footer.x, words.x);
+        assert.ok(footer.y >= words.y + words.height - 1);
+        if (side === "beside") {
+          assert.ok(words.x >= slide.x + slide.width - 1 && words.y === 0);
+        } else {
+          assert.ok(words.y >= slide.y + slide.height - 1 && words.x === 0);
+        }
+        assert.equal(
+          await small
+            .locator(".handout-column")
+            .evaluate((column) => getComputedStyle(column).fontSize),
+          "15px",
+        );
+      }
+      assert.ok(
+        await small.evaluate(() => "sameDeck" in (window.frames[0] ?? {})),
+      );
       // a swipe steps the deck on the slide, and also beside it
       const session = await phone.newCDPSession(small);
       for (const [part, place] of [
@@ -166,6 +223,61 @@ test("the web build is the live page, from files alone", async () => {
         const y = box.y + box.height / 2;
         await swipe(session, { x: 300, y }, { x: 60, y });
         await columnAt(small, place);
+      }
+      // the reader knows how to swipe now, so the footer does not say it
+      assert.doesNotMatch(await line.innerText(), /swipe/);
+      // back to a slide whose text grows with each click
+      for (const place of [
+        "Slide 3 / 6Click 1 / 2",
+        "Slide 3 / 6Click 0 / 2",
+        "Slide 2 / 6Click 2 / 2",
+      ]) {
+        await swipe(session, { x: 60, y: 500 }, { x: 300, y: 500 });
+        await columnAt(small, place);
+      }
+      // in a window too small for the text, it shows its end, the newest part;
+      // a swipe down brings the older text back, and it stays there when the
+      // browser's address bar changes the window's height
+      const scrolls = () =>
+        small.evaluate(() => ({
+          page: Math.round(window.scrollY),
+          text: Math.round(
+            document.querySelector(".handout-view-text")?.scrollTop ?? -1,
+          ),
+        }));
+      await small.setViewportSize({ width: 560, height: 150 });
+      await small.waitForFunction(
+        () =>
+          (document.querySelector(".handout-view-text")?.scrollTop ?? 0) > 20,
+      );
+      await swipe(session, { x: 420, y: 20 }, { x: 420, y: 140 });
+      await small.waitForFunction(
+        () => document.querySelector(".handout-view-text")?.scrollTop === 0,
+      );
+      await small.setViewportSize({ width: 560, height: 170 });
+      await small.waitForTimeout(300);
+      assert.deepEqual(await scrolls(), { page: 0, text: 0 });
+      // the first swipe up scrolls the window, for the browser to hide its
+      // address bar, and the next one scrolls the text
+      await swipe(session, { x: 420, y: 100 }, { x: 420, y: 20 });
+      await small.waitForFunction(() => window.scrollY > 0);
+      assert.equal((await scrolls()).text, 0);
+      await swipe(session, { x: 420, y: 100 }, { x: 420, y: 20 });
+      await small.waitForFunction(
+        () =>
+          (document.querySelector(".handout-view-text")?.scrollTop ?? 0) > 0,
+      );
+      await small.setViewportSize({ width: 360, height: 640 });
+      // the whole screen, and back
+      for (const [name, full] of [
+        ["Full screen", true],
+        ["Exit full screen", false],
+      ] as const) {
+        await small.getByRole("button", { name, exact: true }).tap();
+        await small.waitForFunction(
+          (want) => (document.fullscreenElement !== null) === want,
+          full,
+        );
       }
 
       assert.deepEqual(

@@ -5,7 +5,8 @@
 // its pictures are too small to read. Type a slide's number or words of its
 // title to keep only those slides (`matchingRows`).
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
-import { matchingRows } from "../src/view.ts";
+import { useMediaQuery } from "@vueuse/core";
+import { TOUCH_SCREEN, matchingRows } from "../src/view.ts";
 import type { ChooserRow } from "../src/view.ts";
 
 const props = defineProps<{
@@ -33,8 +34,10 @@ watch(query, () => {
 
 const input = useTemplateRef<HTMLInputElement>("input");
 const list = useTemplateRef<HTMLElement>("list");
+const touch = useMediaQuery(TOUCH_SCREEN);
 onMounted(() => {
-  input.value?.focus();
+  // on a phone, that would open its keyboard over the list
+  if (!touch.value) input.value?.focus();
 });
 watch(
   [selected, list],
@@ -73,6 +76,7 @@ function onKey(event: KeyboardEvent): void {
 <template>
   <div
     class="slidev-layout handout-colours handout-chooser"
+    :class="{ 'handout-chooser-touch': touch }"
     role="dialog"
     aria-label="Choose a slide"
   >
@@ -112,7 +116,9 @@ function onKey(event: KeyboardEvent): void {
       </ol>
       <p v-if="shown.length === 0">No slide matches.</p>
       <p class="handout-chooser-help">
-        ↑ and ↓ choose, Enter goes to the slide, Esc closes.
+        <template v-if="!touch"
+          >↑ and ↓ choose, Enter goes to the slide, Esc closes.
+        </template>
         <button type="button" @click="emit('close')">Close</button>
       </p>
     </div>
@@ -147,6 +153,8 @@ function onKey(event: KeyboardEvent): void {
   background: none;
   color: inherit;
   font: inherit;
+  /* an iPhone zooms in on an input with smaller text, and stays there */
+  font-size: 16px;
 }
 .handout-chooser-list {
   flex: 1;
@@ -173,6 +181,9 @@ function onKey(event: KeyboardEvent): void {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.handout-chooser-touch .handout-chooser-list button {
+  padding: 8px 6px;
 }
 .handout-chooser-list button.handout-chooser-current {
   font-weight: 600;

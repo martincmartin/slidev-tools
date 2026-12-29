@@ -15,6 +15,8 @@ export declare function useNav(): {
   readonly go: (no: number, clicks?: number) => Promise<void>;
   /** vue-router's, as far as this package uses it. */
   readonly router: {
+    /** A new object each time that the page's address changes the route. */
+    readonly currentRoute: Ref<object>;
     readonly resolve: (to: {
       readonly path: string;
       readonly query: Readonly<Record<string, string>>;
